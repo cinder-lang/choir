@@ -1,0 +1,15 @@
+*.c linguist-language=c
+*.h linguist-language=c
+
+*.md linguist-detectable=false
+.clangd linguist-detectable=false
+
+*.cn linguist-detectable=false
+
+LICENSE linguist-documentation
+AUTHORS linguist-documentation
+COPYING linguist-documentation
+ChangeLog linguist-documentation
+INSTALL linguist-documentation
+README linguist-documentation
+README* linguist-documentation
