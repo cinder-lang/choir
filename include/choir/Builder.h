@@ -6,6 +6,8 @@
 #include "Enums.h"
 #include "Opaque.h"
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API ChoirBuilderRef      choirBuilder_Create               (ChoirContextRef context);
 CHOIR_API void                 choirBuilder_Destroy              (ChoirBuilderRef builder);
 CHOIR_API ChoirFunctionRef     choirBuilder_GetInsertFunction    (ChoirBuilderRef builder);
@@ -19,6 +21,8 @@ CHOIR_API void                 choirBuilder_PositionAtAfter      (ChoirBuilderRe
 CHOIR_API ChoirInstructionRef  choirBuildReturnVoid (ChoirBuilderRef builder);
 CHOIR_API ChoirInstructionRef  choirBuildReturn1    (ChoirBuilderRef builder, ChoirValueRef value);
 CHOIR_API ChoirInstructionRef  choirBuildReturn     (ChoirBuilderRef builder, ChoirValueRef* values, size_t value_count);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__BUILDER_H_ */

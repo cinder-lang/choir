@@ -17,7 +17,11 @@
 
 #include "API.h"
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API void  _choirAssert_Implementation (const char* file_name, int line_no, const char* function_name, const char* condition, const char* format, ...);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__ASSERT_H_ */

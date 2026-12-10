@@ -11,6 +11,7 @@
 #include "Arena.h"
 #include "Assert.h"
 #include "DynamicArray.h"
+#include "LinkedList.h"
 #include "MemoryBuffer.h"
 #include "String.h"
 

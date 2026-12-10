@@ -8,6 +8,8 @@
 
 #include "String.h"
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API ChoirBinaryRef                 choirBinary_Create                        (ChoirAllocatorRef allocator, ChoirMemoryBufferRef buffer);
 CHOIR_API void                           choirBinary_Destroy                       (ChoirBinaryRef binary);
 CHOIR_API ChoirBinaryKind                choirBinary_GetKind                       (ChoirBinaryRef binary);
@@ -26,6 +28,8 @@ CHOIR_API void                           choirArchiveChildIterator_MoveToNext   
 CHOIR_API ChoirString                    choirArchiveChildIterator_GetChildName    (ChoirArchiveChildIteratorRef iterator);
 CHOIR_API size_t                         choirArchiveChildIterator_GetChildSize    (ChoirArchiveChildIteratorRef iterator);
 CHOIR_API void*                          choirArchiveChildIterator_GetChildData    (ChoirArchiveChildIteratorRef iterator);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR_BINARY_H_ */

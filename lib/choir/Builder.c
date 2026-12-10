@@ -42,6 +42,7 @@ _choirInstruction_Insert (ChoirBuilderRef builder, ChoirInstructionRef inst)
 {
     ChoirBlockRef block = builder->block;
     inst->block = block;
+    /*
     if (builder->insert_after == nullptr) {
         if (block->head != nullptr) block->head->prev = inst;
         inst->next = block->head;
@@ -56,9 +57,12 @@ _choirInstruction_Insert (ChoirBuilderRef builder, ChoirInstructionRef inst)
         ChoirInstructionRef next = builder->insert_after;
         inst->prev = prev;
         inst->next = next;
-        prev->next = inst;
+        if (prev) prev->next = inst;
         next->prev = inst;
     }
+    /*/
+    choir2LL_Insert(&block->head, &block->tail, builder->insert_after, inst);
+    //*/
     builder->insert_after = inst;
     return inst;
 }

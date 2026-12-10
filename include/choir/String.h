@@ -30,6 +30,8 @@ typedef struct ChoirDString {
     size_t capacity, count;
 } ChoirDString;
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API ChoirString  choirString                          (const char* cstring);
 CHOIR_API ChoirString  choirString_FromData                 (const char* data, size_t count);
 CHOIR_API bool         choirString_Equals                   (ChoirString a, ChoirString b);
@@ -47,6 +49,8 @@ CHOIR_API size_t       choirDString_AppendChar              (ChoirDString* dstri
 CHOIR_API size_t       choirDString_AppendString            (ChoirDString* dstring, ChoirString string);
 CHOIR_API size_t       choirDString_AppendCString           (ChoirDString* dstring, const char* cstring);
 CHOIR_API size_t       choirDString_AppendFormat            (ChoirDString* dstring, const char* format, ...);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__STRING_H_ */

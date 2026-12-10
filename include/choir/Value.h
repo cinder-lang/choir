@@ -8,6 +8,8 @@
 
 #include "String.h"
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API ChoirValueKind       choirValue_GetKind               (ChoirValueRef value);
 CHOIR_API ChoirTypeRef         choirValue_GetType               (ChoirValueRef value);
 CHOIR_API ChoirString          choirValue_GetName               (ChoirValueRef value);
@@ -30,8 +32,10 @@ CHOIR_API ChoirString          choirValue_GetBlockParamName     (ChoirValueRef v
 CHOIR_API size_t               choirValue_GetBlockParamIndex    (ChoirValueRef value);
 CHOIR_API ChoirInstructionRef  choirValue_GetResultInstruction  (ChoirValueRef value);
 CHOIR_API ChoirTypeRef         choirValue_GetResultType         (ChoirValueRef value);
-CHOIR_API ChoirString          choirValue_GetResultName        (ChoirValueRef value);
+CHOIR_API ChoirString          choirValue_GetResultName         (ChoirValueRef value);
 CHOIR_API size_t               choirValue_GetResultIndex        (ChoirValueRef value);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__VALUE_H_ */

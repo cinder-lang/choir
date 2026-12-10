@@ -115,7 +115,7 @@ main (int argc, char** argv)
 
     choirModule_Dump(module, true);
 
-    if (0 != _readLibraryFile()) return 1;
+    // if (0 != _readLibraryFile()) return 1;
 
     return 0;
 }

@@ -6,6 +6,7 @@
 #include "Enums.h"
 #include "Opaque.h"
 
+CHOIR_HEADER_BEGIN
 
 CHOIR_API ChoirMemoryBufferRef  choirMemoryBuffer_Create              (ChoirAllocatorRef allocator);
 CHOIR_API void                  choirMemoryBuffer_Destroy             (ChoirMemoryBufferRef buffer);
@@ -13,6 +14,8 @@ CHOIR_API ChoirBool             choirMemoryBuffer_SetFromUserData     (ChoirMemo
 CHOIR_API ChoirBool             choirMemoryBuffer_SetFromFileContents (ChoirMemoryBufferRef buffer, const char* file_path);
 CHOIR_API const void*           choirMemoryBuffer_GetData             (ChoirMemoryBufferRef buffer);
 CHOIR_API size_t                choirMemoryBuffer_GetSize             (ChoirMemoryBufferRef buffer);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__MEMORY_BUFFER_H_ */

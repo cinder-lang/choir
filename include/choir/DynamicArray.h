@@ -15,7 +15,11 @@
 #define choirDa_PushMany(Arr, Elems, Count)  (choirDa_EnsureCapacity(Arr, (Arr)->count + (Count)), memcpy((Arr)->data + (Arr)->count, (Elems), (Count) * (sizeof(*(Arr)->data))), (Arr)->count += (Count))
 #define choirDa_Dealloc(Arr)                 (choirAssert(Arr), choirDealloc((Arr)->allocator, (Arr)->data), (Arr)->data = NULL, (Arr)->count = (Arr)->capacity = 0)
 
+CHOIR_HEADER_BEGIN
+
 CHOIR_API void  _choirDynamicArray_EnsureCapacity (ChoirAllocatorRef* allocator_ptr, void** data_ptr, size_t* capacity_ptr, size_t element_size, size_t min_capacity);
+
+CHOIR_HEADER_END
 
 
 #endif /* CHOIR__DYNAMIC_ARRAY_H_ */
