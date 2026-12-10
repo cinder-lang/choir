@@ -5,6 +5,7 @@
 #include <stdcountof.h>
 #include <stddefer.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <choir/API.h>
@@ -53,6 +54,15 @@ struct ChoirOpaqueMemoryBuffer {
     size_t size;
 };
 
+struct ChoirOpaqueSource {
+    ChoirContextRef context;
+    ChoirString name;
+    ChoirString text;
+    bool is_from_file;
+};
+
+typedef CHOIR_DA_TYPE(ChoirSourceRef) ChoirSources;
+
 struct ChoirOpaqueContext {
     ChoirAllocatorRef allocator;
     ChoirArenaRef handle_arena;
@@ -60,6 +70,7 @@ struct ChoirOpaqueContext {
 
     ChoirStrings interned_strings;
     ChoirStrings temp_names;
+    ChoirSources sources;
     ChoirModules modules;
 
     ChoirTypeRef type_void;

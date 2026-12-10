@@ -3,6 +3,7 @@
 
 
 typedef struct ChoirOpaqueArena* ChoirArenaRef;
+typedef struct ChoirOpaqueSource* ChoirSourceRef;
 typedef struct ChoirOpaqueContext* ChoirContextRef;
 typedef struct ChoirOpaqueModule* ChoirModuleRef;
 typedef struct ChoirOpaqueValue* ChoirValueRef;
