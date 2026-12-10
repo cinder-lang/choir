@@ -3,7 +3,7 @@
 
 
 typedef enum CinderTokenKind {
-#define CINDER_TOK(Id)  CINDER_TOKEN_##Id,
+#define CINDER_TOKEN(Id)  CINDER_TOKEN_##Id,
 #include "TokenKindX.h"
 } CinderTokenKind;
 

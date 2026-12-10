@@ -17,7 +17,7 @@ struct CinderOpaqueToken {
 
 struct CinderOpaqueAstNode {
     CinderAstNodeKind kind;
-    CinderAstNodeRef next; // for linked list of nodes
+    CinderAstNodeRef prev, next; // for linked list of nodes
 };
 
 struct CinderOpaqueAst {
