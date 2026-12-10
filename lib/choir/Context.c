@@ -13,6 +13,8 @@ choirContext_Create (ChoirAllocatorRef allocator)
     context->interned_strings.allocator = allocator;
     context->temp_names.allocator = allocator;
     context->modules.allocator = allocator;
+    context->diag_use_color = true;
+    context->diag_loc_format = CHOIR_DIAG_LOC_COLON_LINE_COLUMN;
     return context;
 }
 

@@ -73,6 +73,9 @@ struct ChoirOpaqueContext {
     ChoirSources sources;
     ChoirModules modules;
 
+    bool diag_use_color;
+    ChoirDiagnosticLocationFormat diag_loc_format;
+
     ChoirTypeRef type_void;
     ChoirTypeRef type_pointer;
     ChoirTypeRef type_single;

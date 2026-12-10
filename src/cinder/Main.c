@@ -1,10 +1,7 @@
-#include <stdcountof.h>
-#include <stddefer.h>
-#include <stdio.h>
+#include <cinder/Driver.h>
 
 int
 main (int argc, char** argv)
 {
-    fprintf(stderr, "Hello, Cinder!\n");
-    return 0;
+    return cinderDriver_Main(argc, argv);
 }

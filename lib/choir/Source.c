@@ -5,6 +5,10 @@
 static bool
 _readFileText (ChoirContextRef context, const char* file_path, ChoirString* out_text)
 {
+#if defined(_WIN32)
+#  define ftell  _ftelli64
+#endif
+
     if (out_text == nullptr) return false;
 
     errno = 0;
@@ -42,6 +46,10 @@ _readFileText (ChoirContextRef context, const char* file_path, ChoirString* out_
 
     errno = 0;
     return true;
+
+    #if defined(_WIN32)
+#  undef ftell
+#endif
 }
 
 CHOIR_API ChoirSourceRef
