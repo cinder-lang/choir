@@ -144,6 +144,7 @@ main (int argc, char** argv)
 
     nob_cmd_append(&cmd, CC);
     nob_cmd_append(&cmd, "-o", ODIR"/cinder" EXE);
+    nob_da_append_many(&cmd, choir_objects.items, choir_objects.count);
     nob_da_append_many(&cmd, cinder_objects.items, cinder_objects.count);
     nob_cmd_append(&cmd, cinder_main_object_path);
     ldflags(&cmd);

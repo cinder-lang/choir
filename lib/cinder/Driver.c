@@ -2,9 +2,102 @@
 
 #include "Internal.h"
 
+#define SHIFT()  (argc <= 0 ? CHOIR_STR_EMPTY : (argc--, choirString(*argv++)))
+
+typedef enum CinderDriverCommand {
+    CINDER_CMD_NONE,
+    CINDER_CMD_HELP,
+    CINDER_CMD_VERSION,
+    CINDER_CMD_COMPILE,
+    // CINDER_CMD_BUILD,
+    // CINDER_CMD_CLEAN,
+    // CINDER_CMD_TEST,
+    // CINDER_CMD_RUN,
+    // CINDER_CMD_INIT,
+    // CINDER_CMD_PROJECT,
+} CinderDriverCommand;
+
+typedef struct CinderDriverOptions {
+    ChoirString invoked_as;
+    CinderDriverCommand command;
+
+    bool show_help : 1;
+    bool show_version : 1;
+    bool quiet : 1;
+    uint32_t verbosity : 2;
+    bool hash3 : 1;
+
+    ChoirString output;
+    ChoirStrings inputs;
+} CinderDriverOptions;
+
+static bool
+_cinderDriver_ParseOptions (ChoirContextRef context, int argc, char** argv, CinderDriverOptions* options)
+{
+    options->invoked_as = SHIFT();
+    if (argc == 0) return true;
+
+    bool skip_opts = false;
+    bool has_errors = false;
+
+    ChoirString cmd = choirString(*argv);
+    if (choirString_EqualsCString(cmd, "help")) {
+        options->command = CINDER_CMD_HELP;
+    } else if (choirString_EqualsCString(cmd, "version")) {
+        options->command = CINDER_CMD_VERSION;
+    } else if (choirString_EqualsCString(cmd, "compile")) {
+        options->command = CINDER_CMD_COMPILE;
+    }
+
+    if (options->command != CINDER_CMD_NONE) {
+        argc--, argv++; // shift but don't make a string.
+    }
+
+    while (argc > 0) {
+        ChoirString opt = SHIFT();
+        if (opt.count == 0) continue;
+        if (skip_opts) goto past_opts;
+        if (choirString_EqualsCString(opt, "--")) {
+            skip_opts = true;
+        } else if (choirString_EqualsCString(opt, "--help") || choirString_EqualsCString(opt, "-h") || choirString_EqualsCString(opt, "-hh")) {
+            options->show_help = true;
+        } else if (choirString_EqualsCString(opt, "--version") || choirString_EqualsCString(opt, "-V")) {
+            options->show_version = true;
+        } else if (choirString_EqualsCString(opt, "-v") || choirString_EqualsCString(opt, "--verbose") || choirString_EqualsCString(opt, "--verbose=1")) {
+            options->verbosity = 1;
+        } else if (choirString_EqualsCString(opt, "-vv") || choirString_EqualsCString(opt, "--verbose=2")) {
+            options->verbosity = 2;
+        } else if (choirString_EqualsCString(opt, "-vvv") || choirString_EqualsCString(opt, "--verbose=3")) {
+            options->verbosity = 3;
+        } else if (choirString_EqualsCString(opt, "--###") || choirString_EqualsCString(opt, "-###")) {
+            options->hash3 = true;
+        } else if (choirString_EqualsCString(opt, "--output") || choirString_EqualsCString(opt, "-o")) {
+            ChoirString arg = options->output = SHIFT();
+            if (arg.count == 0) {
+                choirError(context, "missing argument to option '" CHOIR_STR_FMT "' (command output)", CHOIR_STR_ARG(opt));
+                has_errors = true;
+            }
+        } else {
+            if (opt.data[0] == '-') {
+                choirError(context, "unrecognized option '" CHOIR_STR_FMT "'", CHOIR_STR_ARG(opt));
+                has_errors = true;
+                continue;
+            }
+        past_opts:;
+            choirDa_Push(&options->inputs, opt);
+        }
+    }
+
+    return has_errors;
+}
+
 CINDER_API int
 cinderDriver_Main (int argc, char** argv)
 {
     ChoirContextRef context = choirContext_Create(nullptr);
+
+    CinderDriverOptions options = {};
+    if (!_cinderDriver_ParseOptions(context, argc, argv, &options)) return 1;
+
     return 0;
 }

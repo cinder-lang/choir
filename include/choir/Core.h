@@ -12,6 +12,7 @@
 #include "Builder.h"
 #include "Constant.h"
 #include "Context.h"
+#include "Diagnostic.h"
 #include "Function.h"
 #include "Instruction.h"
 #include "Module.h"
