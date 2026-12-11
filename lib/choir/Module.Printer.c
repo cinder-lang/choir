@@ -172,13 +172,15 @@ _printInst (ChoirModulePrintState* state, ChoirInstructionRef inst)
         case CHOIR_INST_CALL: {
             choirDString_AppendFormat(state->dstring, "%scall ", C(KEY));
 
-            if (inst->result_count > 1) choirDString_AppendFormat(state->dstring, "%s(", C(PUNCT));
-            for (size_t i = 0; i < inst->result_count; i++) {
-                if (i > 0) choirDString_AppendFormat(state->dstring, "%s, %s", C(PUNCT), C(RESET));
-                _printType(state, inst->result_types[i]);
+            if (inst->result_count == 0) {
+                choirDString_AppendFormat(state->dstring, "%svoid ", C(TYPE));
+            } else {
+                for (size_t i = 0; i < inst->result_count; i++) {
+                    if (i > 0) choirDString_AppendFormat(state->dstring, "%s, %s", C(PUNCT), C(RESET));
+                    _printType(state, inst->result_types[i]);
+                }
+                choirDString_AppendChar(state->dstring, ' ');
             }
-            if (inst->result_count == 1) choirDString_AppendChar(state->dstring, ' ');
-            else if (inst->result_count > 1) choirDString_AppendFormat(state->dstring, "%s) ", C(PUNCT));
 
             ChoirValueRef callee = inst->call.callee;
             _printValue(state, callee, false);
@@ -292,19 +294,11 @@ _printFunction (ChoirModulePrintState* state, ChoirFunctionRef function)
     choirDString_AppendFormat(state->dstring, "%s)", C(PUNCT));
 
     if (return_count > 0) {
-        if (return_count == 1) {
-            choirDString_AppendCString(state->dstring, " -> ");
-        } else {
-            choirDString_AppendCString(state->dstring, " -> (");
-        }
+        choirDString_AppendCString(state->dstring, " -> ");
 
         for (size_t i = 0; i < return_count; i++) {
             if (i > 0) choirDString_AppendFormat(state->dstring, "%s, %s", C(PUNCT), C(RESET));
             _printType(state, type->function.return_types[i]);
-        }
-
-        if (return_count > 1) {
-            choirDString_AppendFormat(state->dstring, "%s)", C(PUNCT));
         }
     }
 
