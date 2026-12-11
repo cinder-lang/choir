@@ -19,7 +19,7 @@
 #define SIGIL_TEMP    "%"
 #define SIGIL_TYPE    "!"
 #define SIGIL_GLOBAL  "$"
-#define SIGIL_FUNC    "@"
+#define SIGIL_FUNC    "$"
 #define SIGIL_BLOCK   "."
 
 #define C(Col)  (use_ansi_color ? C##Col : "")
