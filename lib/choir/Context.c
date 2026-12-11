@@ -10,6 +10,8 @@ choirContext_Create (ChoirAllocatorRef allocator)
     context->allocator = allocator;
     context->handle_arena = choirArena_Create(allocator, 16 * 1024);
     context->generic_arena = choirArena_Create(allocator, 4 * 1024);
+    context->handle_arena_allocator = choirArena_AsAllocator(context->handle_arena);
+    context->generic_arena_allocator = choirArena_AsAllocator(context->generic_arena);
     context->interned_strings.allocator = allocator;
     context->temp_names.allocator = allocator;
     context->modules.allocator = allocator;

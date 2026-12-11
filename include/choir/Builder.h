@@ -19,8 +19,9 @@ CHOIR_API void                 choirBuilder_PositionBefore       (ChoirBuilderRe
 CHOIR_API void                 choirBuilder_PositionAtAfter      (ChoirBuilderRef builder, ChoirInstructionRef instruction);
 
 CHOIR_API ChoirInstructionRef  choirBuildReturnVoid (ChoirBuilderRef builder);
-CHOIR_API ChoirInstructionRef  choirBuildReturn1    (ChoirBuilderRef builder, ChoirValueRef value);
-CHOIR_API ChoirInstructionRef  choirBuildReturn     (ChoirBuilderRef builder, ChoirValueRef* values, size_t value_count);
+CHOIR_API ChoirInstructionRef  choirBuildReturn1 (ChoirBuilderRef builder, ChoirValueRef value);
+CHOIR_API ChoirInstructionRef  choirBuildReturn (ChoirBuilderRef builder, ChoirValueRef* values, size_t value_count);
+CHOIR_API ChoirInstructionRef  choirBuildCall (ChoirBuilderRef builder, ChoirValueRef callee, ChoirValueRef* arguments, size_t argument_count);
 
 CHOIR_HEADER_END
 

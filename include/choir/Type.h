@@ -9,7 +9,8 @@
 CHOIR_HEADER_BEGIN
 
 CHOIR_API ChoirTypeKind  choirType_GetKind (ChoirTypeRef type);
-CHOIR_API ChoirBool      choirType_Equals  (ChoirTypeRef a, ChoirTypeRef b);
+CHOIR_API ChoirBool      choirType_Equals (ChoirTypeRef a, ChoirTypeRef b);
+CHOIR_API void           choirType_SetVariadic (ChoirTypeRef type_function, ChoirBool is_variadic);
 
 CHOIR_API ChoirTypeRef   choirTypeVoid     (ChoirContextRef context);
 CHOIR_API ChoirTypeRef   choirTypePointer  (ChoirContextRef context);

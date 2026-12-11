@@ -15,6 +15,7 @@
 #include "Context.h"
 #include "Diagnostic.h"
 #include "Function.h"
+#include "Global.h"
 #include "Instruction.h"
 #include "Module.h"
 #include "Source.h"

@@ -10,9 +10,10 @@ CHOIR_HEADER_BEGIN
 
 CHOIR_API ChoirValueRef         choirConstantInteger               (ChoirContextRef context, ChoirTypeRef type, uint64_t value);
 CHOIR_API ChoirValueRef         choirConstantFloating              (ChoirContextRef context, ChoirTypeRef type, double value);
-CHOIR_API ChoirValueRef         choirConstantBuffer                (ChoirContextRef context, ChoirMemoryBufferRef value);
+CHOIR_API ChoirValueRef         choirConstantBuffer                (ChoirContextRef context, ChoirTypeRef type, ChoirMemoryBufferRef value);
 CHOIR_API ChoirValueRef         choirConstantArray                 (ChoirContextRef context, ChoirTypeRef type, const ChoirValueRef* elements);
 
+CHOIR_API void                  choirConstant_HintIsStringData     (ChoirConstantRef constant, ChoirBool is_string_data);
 CHOIR_API ChoirConstantKind     choirConstant_GetKind              (ChoirConstantRef constant);
 CHOIR_API ChoirTypeRef          choirConstant_GetType              (ChoirConstantRef constant);
 CHOIR_API uint64_t              choirConstant_GetIntegerValue      (ChoirConstantRef constant);

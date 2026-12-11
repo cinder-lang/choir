@@ -82,19 +82,25 @@ _createModule (ChoirContextRef context, ChoirModuleRef* out_module)
 
     ChoirTypeRef type_int32 = choirTypeInteger(context, 32);
     ChoirTypeRef type_pointer = choirTypePointer(context);
-    ChoirTypeRef parameter_types[] = { type_int32, type_pointer };
-    ChoirTypeRef type_main = choirTypeFunction(context, &type_int32, 1, parameter_types, countof(parameter_types));
 
-    ChoirFunctionRef main = choirModule_GetFunction(module, "main", type_main);
-    choirAssert(main != nullptr); // we aren't being great at error handling, but this lets us know we *should* have gotten this far without error (since we treat nullptr/failure monadically and just pass on invalid state instead of trying to operate on it.)
+    ChoirTypeRef type_printf = choirTypeFunction(context, &type_int32, 1, &type_pointer, 1);
+    choirType_SetVariadic(type_printf, CHOIR_TRUE);
+    ChoirFunctionRef func_printf = choirModule_GetFunction(module, "printf", type_printf);
+
+    ChoirTypeRef func_main_param_types[] = { type_int32, type_pointer };
+    ChoirTypeRef type_main = choirTypeFunction(context, &type_int32, 1, func_main_param_types, countof(func_main_param_types));
+    ChoirFunctionRef func_main = choirModule_GetFunction(module, "main", type_main);
+
+    ChoirGlobalRef data_hello = choirModule_GetGlobalStringConstant(module, "hello", "Hello, Choir!\n");
+    ChoirValueRef value_hello = choirValue_FromGlobal(data_hello);
 
     ChoirBuilderRef builder = choirBuilder_Create(context);
     defer choirBuilder_Destroy(builder);
 
-    ChoirBlockRef block_entry = choirFunction_AppendBlock(main, "entry");
-    // ChoirBlockRef block_entry = choirFunction_AppendBlockWithParameters(main, "entry", parameter_types, 2);
+    ChoirBlockRef block_entry = choirFunction_AppendBlock(func_main, "entry");
     choirBuilder_PositionAtEnd(builder, block_entry);
-    choirBuildReturn1(builder, choirConstantInteger(context, type_int32, 69));
+    ChoirInstructionRef call_printf = choirBuildCall(builder, choirValue_FromFunction(func_printf), &value_hello, 1);
+    choirBuildReturn1(builder, choirValue_FromResult(call_printf, 0));
 
     return 0;
 }

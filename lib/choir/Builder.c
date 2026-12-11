@@ -174,3 +174,23 @@ choirBuildReturn (ChoirBuilderRef builder, ChoirValueRef* values, size_t value_c
     inst->_return.count = value_count;
     return _choirInstruction_Insert(builder, inst);
 }
+
+CHOIR_API ChoirInstructionRef
+choirBuildCall (ChoirBuilderRef builder, ChoirValueRef callee, ChoirValueRef* arguments, size_t argument_count)
+{
+    if (builder == nullptr) return nullptr;
+    ChoirInstructionRef inst = nullptr;
+    if (callee == nullptr) goto bad_callee;
+    if (callee->kind == CHOIR_VALUE_FUNCTION) {
+        ChoirTypeRef callee_type = callee->function->type;
+        inst = _choirInstruction_Create(builder, CHOIR_INST_CALL, callee_type->function.return_types, callee_type->function.return_count);
+    } else {
+    bad_callee:;
+        // it's invalid, but we build it anyway
+        inst = _choirInstruction_Create0(builder, CHOIR_INST_CALL);
+    }
+    inst->call.callee = callee;
+    inst->call.arguments = _choirContext_CopyArray(builder->context, arguments, argument_count, sizeof(*arguments));
+    inst->call.argument_count = argument_count;
+    return _choirInstruction_Insert(builder, inst);
+}

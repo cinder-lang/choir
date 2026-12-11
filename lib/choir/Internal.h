@@ -27,6 +27,7 @@ static const char CHOIR_BINARY_MAGIC_ELF64B[]       = { 0x7F, 'E', 'L', 'F', 2, 
 
 typedef CHOIR_DA_TYPE(ChoirModuleRef)   ChoirModules;
 typedef CHOIR_DA_TYPE(ChoirFunctionRef) ChoirFunctions;
+typedef CHOIR_DA_TYPE(ChoirGlobalRef)   ChoirGlobals;
 
 typedef union ChoirArenaAllocHeader {
     max_align_t _align;
@@ -68,6 +69,9 @@ struct ChoirOpaqueContext {
     ChoirArenaRef handle_arena;
     ChoirArenaRef generic_arena;
 
+    ChoirAllocator handle_arena_allocator;
+    ChoirAllocator generic_arena_allocator;
+
     ChoirStrings interned_strings;
     ChoirStrings temp_names;
     ChoirSources sources;
@@ -87,6 +91,7 @@ struct ChoirOpaqueModule {
     ChoirContextRef context;
     ChoirString name;
     ChoirFunctions functions;
+    ChoirGlobals globals;
 };
 
 struct ChoirOpaqueValue {
@@ -114,6 +119,7 @@ struct ChoirOpaqueValue {
 struct ChoirOpaqueConstant {
     ChoirConstantKind kind;
     ChoirTypeRef type;
+    ChoirBool hint_is_string_data;
     union {
         uint64_t integer;
         double floating;
@@ -137,6 +143,7 @@ struct ChoirOpaqueType {
             size_t return_count;
             ChoirTypeRef* parameter_types;
             size_t parameter_count;
+            ChoirBool is_variadic;
         } function;
         struct {
             ChoirTypeRef* field_types;
@@ -153,6 +160,7 @@ struct ChoirOpaqueGlobal {
     ChoirContextRef context;
     ChoirValueRef value;
     ChoirTypeRef type;
+    ChoirTypeRef underlying_type;
     ChoirString name;
     ChoirValueRef initializer;
 };
@@ -197,6 +205,12 @@ struct ChoirOpaqueInstruction {
             ChoirValueRef* values;
             size_t count;
         } _return;
+        struct {
+            ChoirValueRef callee;
+            ChoirValueRef* arguments;
+            size_t argument_count;
+            size_t variadic_count;
+        } call;
     };
 };
 

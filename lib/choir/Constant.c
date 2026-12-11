@@ -39,10 +39,10 @@ choirConstantFloating (ChoirContextRef context, ChoirTypeRef type, double value)
 }
 
 CHOIR_API ChoirValueRef
-choirConstantBuffer (ChoirContextRef context, ChoirMemoryBufferRef value)
+choirConstantBuffer (ChoirContextRef context, ChoirTypeRef type, ChoirMemoryBufferRef value)
 {
     if (context == nullptr) return nullptr;
-    ChoirTypeRef type = choirTypePointer(context);
+    // ChoirTypeRef type = choirTypePointer(context);
     ChoirConstantRef constant = _choirConstant_Create(context, CHOIR_CONSTANT_BUFFER, type);
     constant->buffer = value;
     ChoirValueRef value_constant = _choirValue_Create(context, CHOIR_VALUE_CONSTANT);
@@ -69,6 +69,13 @@ choirConstantArray (ChoirContextRef context, ChoirTypeRef type, const ChoirValue
     ChoirValueRef value_constant = _choirValue_Create(context, CHOIR_VALUE_CONSTANT);
     value_constant->constant = constant;
     return value_constant;
+}
+
+CHOIR_API void
+choirConstant_HintIsStringData (ChoirConstantRef constant, ChoirBool is_string_data)
+{
+    if (constant == nullptr) return;
+    constant->hint_is_string_data = is_string_data;
 }
 
 CHOIR_API ChoirConstantKind

@@ -1,3 +1,5 @@
+#include <errno.h>
+
 #include <choir/Source.h>
 
 #include "Internal.h"

@@ -67,3 +67,48 @@ choirModule_GetFunction (ChoirModuleRef module, const char* name, ChoirTypeRef t
     choirDa_Push(&module->functions, function);
     return function;
 }
+
+CHOIR_API ChoirGlobalRef
+choirModule_GetGlobal (ChoirModuleRef module, const char* name, ChoirTypeRef type)
+{
+    if (module == nullptr) return nullptr;
+    ChoirContextRef context = module->context;
+    choirAssert(context != nullptr);
+    ChoirString name2 = choirContext_InternString(context, name);
+    for (size_t i = 0; i < module->globals.count; i++) {
+        ChoirGlobalRef global = module->globals.data[i];
+        if (choirString_Equals(global->name, name2)) {
+            // TODO(local): check that the types are equal and return nullptr (and report error when we do that) if not.
+            return global;
+        }
+    }
+    choirAssert(context->handle_arena != nullptr);
+    ChoirGlobalRef global = choirArena_Alloc(context->handle_arena, sizeof(*global));
+    ChoirValueRef value = _choirValue_Create(context, CHOIR_VALUE_GLOBAL);
+    value->global = global;
+    global->context = context;
+    global->value = value;
+    global->name = name2;
+    global->type = choirTypePointer(context);
+    global->underlying_type = type;
+    choirDa_Push(&module->globals, global);
+    return global;
+}
+
+CHOIR_API ChoirGlobalRef
+choirModule_GetGlobalStringConstant (ChoirModuleRef module, const char* name, const char* string)
+{
+    if (module == nullptr) return nullptr;
+    ChoirContextRef context = module->context;
+    choirAssert(context != nullptr);
+    ChoirString string2 = choirContext_InternString(context, string);
+    ChoirMemoryBufferRef string_buffer = choirMemoryBuffer_Create(&context->handle_arena_allocator);
+    // we include the null terminator (which is guaranteed by the call to InternString) in the memory buffer.
+    choirMemoryBuffer_SetFromUserData(string_buffer, string2.data, string2.count + 1, CHOIR_FALSE);
+    ChoirTypeRef string_type = choirTypeArray(context, choirTypeInteger(context, 8), string2.count + 1);
+    ChoirValueRef string_constant = choirConstantBuffer(context, string_type, string_buffer);
+    choirConstant_HintIsStringData(string_constant->constant, true);
+    ChoirGlobalRef string_global = choirModule_GetGlobal(module, name, string_type);
+    choirGlobal_SetInitializer(string_global, string_constant);
+    return string_global;
+}

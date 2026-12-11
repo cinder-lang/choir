@@ -66,6 +66,13 @@ choirType_Equals (ChoirTypeRef a, ChoirTypeRef b)
     }
 }
 
+CHOIR_API void
+choirType_SetVariadic (ChoirTypeRef type_function, ChoirBool is_variadic)
+{
+    if (type_function == nullptr || type_function->kind != CHOIR_TYPE_FUNCTION) return;
+    type_function->function.is_variadic = is_variadic;
+}
+
 CHOIR_API ChoirTypeRef
 choirTypeVoid (ChoirContextRef context)
 {
