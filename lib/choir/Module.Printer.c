@@ -308,7 +308,7 @@ _printFunction (ChoirModulePrintState* state, ChoirFunctionRef function)
     }
 
     if (function->head == nullptr) {
-        choirDString_AppendFormat(state->dstring, "%s;%s\n", C(PUNCT), C(RESET));
+        choirDString_AppendFormat(state->dstring, "%s\n", C(RESET));
         return;
     }
 
