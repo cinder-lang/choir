@@ -239,8 +239,6 @@ struct ChoirOpaqueBinary {
     };
 };
 
-ChoirString    _choirContext_InternString (ChoirContextRef context, const char* string);
-
 void           _choirModule_Deinit        (ChoirModuleRef module);
 
 ChoirValueRef  _choirValue_Create         (ChoirContextRef context, ChoirValueKind kind);

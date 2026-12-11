@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include <cinder/Driver.h>
 
 #include "Internal.h"
@@ -88,7 +90,43 @@ _cinderDriver_ParseOptions (ChoirContextRef context, int argc, char** argv, Cind
         }
     }
 
-    return has_errors;
+    return !has_errors;
+}
+
+static int
+_cinderDriver_CompileCommand (ChoirContextRef context, CinderDriverOptions options)
+{
+    CinderLexerRef lexer = cinderLexer_Create(context);
+    defer cinderLexer_Destroy(lexer);
+
+    CinderParserRef parser = cinderParser_Create(context);
+    defer cinderParser_Destroy(parser);
+
+    if (options.verbosity >= 2) {
+        fprintf(stderr, "input source count = %zu\n", options.inputs.count);
+    }
+    for (size_t i = 0; i < options.inputs.count; i++) {
+        ChoirString input = options.inputs.data[i]; // we know these are cstrings.
+        if (options.verbosity >= 2) {
+            fprintf(stderr, "  '" CHOIR_STR_FMT "':\n", CHOIR_STR_ARG(input));
+        }
+
+        ChoirSourceRef source = choirSource_GetFromFile(context, input.data);
+        CinderTokenRef tokens = cinderLexer_GetTokens(lexer, source);
+
+        if (options.verbosity >= 2) {
+            fprintf(stderr, "    tokens:\n");
+            for (CinderTokenRef tok = tokens; tok != nullptr; tok = tok->next) {
+                const char* kind_id = cinderTokenKind_GetId(tok->kind);
+                fprintf(stderr, "      %16s: \n", kind_id);
+            }
+        }
+
+        // CinderModuleFragmentHeader header = cinderParser_ParseModuleFragmentHeader(parser, tokens);
+        // CinderModuleFragmentRef fragment = cinderModule_AddFragment(module, header, source, tokens);
+    }
+
+    return 0;
 }
 
 CINDER_API int
@@ -98,6 +136,7 @@ cinderDriver_Main (int argc, char** argv)
 
     CinderDriverOptions options = {};
     if (!_cinderDriver_ParseOptions(context, argc, argv, &options)) return 1;
+    defer choirDa_Dealloc(&options.inputs);
 
-    return 0;
+    return _cinderDriver_CompileCommand(context, options);
 }

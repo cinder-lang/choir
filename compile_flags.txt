@@ -1,4 +1,5 @@
 -Iinclude
 -std=gnu23
 -fdefer-ts
+-Wno-char-subscripts
 -D_CRT_SECURE_NO_WARNINGS

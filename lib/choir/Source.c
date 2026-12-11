@@ -61,7 +61,7 @@ choirSource_GetFromFile (ChoirContextRef context, const char* file_path)
     ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
     *source = (struct ChoirOpaqueSource) {
         .context = context,
-        .name = _choirContext_InternString(context, file_path),
+        .name = choirContext_InternString(context, file_path),
         .text = text,
         .is_from_file = true,
     };
@@ -75,8 +75,8 @@ choirSource_GetFromData (ChoirContextRef context, const char* name, const char* 
     ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
     *source = (struct ChoirOpaqueSource) {
         .context = context,
-        .name = _choirContext_InternString(context, name),
-        .text = _choirContext_InternString(context, text),
+        .name = choirContext_InternString(context, name),
+        .text = choirContext_InternString(context, text),
         .is_from_file = true,
     };
     return source;

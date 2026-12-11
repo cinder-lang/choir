@@ -29,7 +29,7 @@ choirFunction_AppendBlock (ChoirFunctionRef function, const char* name)
     block->context = context;
     block->function = function;
     block->value = value;
-    block->name = _choirContext_InternString(context, name);
+    block->name = choirContext_InternString(context, name);
     return _choirFunction_AppendBlock(function, block);
 }
 

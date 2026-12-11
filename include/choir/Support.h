@@ -5,6 +5,7 @@
 #include "API.h"
 #include "Enums.h"
 #include "Opaque.h"
+#include "Types.h"
 
 #include "Align.h"
 #include "Alloc.h"

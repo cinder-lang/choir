@@ -4,6 +4,7 @@
 
 #include "API.h"
 #include "Opaque.h"
+#include "Types.h"
 
 #define CHOIR_STR_FMT         "%.*s"
 #define CHOIR_STR_ARG(Str)    (int) (Str).count, (Str).data
@@ -12,23 +13,6 @@
 #define CHOIR_STR_CONST(Lit)  ((ChoirString) { .data = "" Lit "", .count = sizeof(Lit) - 1 })
 
 #define CHOIR_STR_SLICE_MAX   ((size_t) -1)
-
-typedef struct ChoirString {
-    const char* data;
-    size_t count;
-} ChoirString;
-
-typedef struct ChoirStrings {
-    ChoirAllocatorRef allocator;
-    ChoirString* data;
-    size_t capacity, count;
-} ChoirStrings;
-
-typedef struct ChoirDString {
-    ChoirAllocatorRef allocator;
-    char* data;
-    size_t capacity, count;
-} ChoirDString;
 
 CHOIR_HEADER_BEGIN
 

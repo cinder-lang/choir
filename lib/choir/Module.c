@@ -11,7 +11,7 @@ choirModule_Create (ChoirContextRef context, const char* name)
     ChoirModuleRef module = choirArena_Alloc(context->handle_arena, sizeof(*module));
     choirAssert(module != nullptr);
     module->context = context;
-    module->name = _choirContext_InternString(context, name);
+    module->name = choirContext_InternString(context, name);
     module->functions.allocator = context->allocator;
     choirDa_Push(&context->modules, module);
     return module;
@@ -31,7 +31,7 @@ choirModule_GetFunction (ChoirModuleRef module, const char* name, ChoirTypeRef t
     if (type == nullptr || type->kind != CHOIR_TYPE_FUNCTION) return nullptr;
     ChoirContextRef context = module->context;
     choirAssert(context != nullptr);
-    ChoirString name2 = _choirContext_InternString(context, name);
+    ChoirString name2 = choirContext_InternString(context, name);
     for (size_t i = 0; i < module->functions.count; i++) {
         ChoirFunctionRef function = module->functions.data[i];
         if (choirString_Equals(function->name, name2)) {

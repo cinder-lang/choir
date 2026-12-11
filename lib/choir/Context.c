@@ -35,8 +35,29 @@ choirContext_Destroy (ChoirContextRef context)
     choirDealloc(allocator, context);
 }
 
-ChoirString
-_choirContext_InternString (ChoirContextRef context, const char* string)
+CHOIR_API ChoirAllocatorRef
+choirContext_GetAllocator (ChoirContextRef context)
+{
+    if (context == nullptr) return nullptr;
+    return context->allocator;
+}
+
+CHOIR_API ChoirArenaRef
+choirContext_GetGenericArena (ChoirContextRef context)
+{
+    if (context == nullptr) return nullptr;
+    return context->generic_arena;
+}
+
+CHOIR_API ChoirArenaRef
+choirContext_GetHandleArena (ChoirContextRef context)
+{
+    if (context == nullptr) return nullptr;
+    return context->handle_arena;
+}
+
+CHOIR_API ChoirString
+choirContext_InternString (ChoirContextRef context, const char* string)
 {
     if (context == nullptr || string == nullptr) return CHOIR_STR_EMPTY;
     size_t string_length = strlen(string);
