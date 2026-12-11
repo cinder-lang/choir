@@ -291,6 +291,11 @@ _printFunction (ChoirModulePrintState* state, ChoirFunctionRef function)
         }
     }
 
+    if (type->function.is_variadic) {
+        if (parameter_count > 0) choirDString_AppendFormat(state->dstring, "%s, ...%s", C(PUNCT), C(RESET));
+        else choirDString_AppendFormat(state->dstring, "%s...%s", C(PUNCT), C(RESET));
+    }
+
     choirDString_AppendFormat(state->dstring, "%s)", C(PUNCT));
 
     if (return_count > 0) {
