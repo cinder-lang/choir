@@ -4,6 +4,7 @@
 
 #include <choir/Support.h>
 #include <choir/Core.h>
+#include <choir/CodeGen.h>
 
 typedef struct ChoirBinaries {
     ChoirAllocatorRef allocator;
@@ -116,6 +117,15 @@ main (int argc, char** argv)
 
     ChoirModuleRef module;
     if (0 != _createModule(context, &module)) {
+        return 1;
+    }
+
+    if (!choirModule_Validate(module)) {
+        size_t count = choirModule_GetValidationErrorCount(module);
+        for (size_t i = 0; i < count; i++) {
+            const char* message = choirModule_GetValidationError(module, i);
+            choirError(context, "validation error: %s", message);
+        }
         return 1;
     }
 

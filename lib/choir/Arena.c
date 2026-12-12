@@ -46,6 +46,16 @@ choirArena_Destroy (ChoirArenaRef arena)
     choirDealloc(allocator, arena);
 }
 
+CHOIR_API void
+choirArena_Reset (ChoirArenaRef arena)
+{
+    if (arena == nullptr) return;
+    for (ChoirArenaPage* page = arena->pages; page != nullptr; page = page->next) {
+        memset(page->data, 0, page->size);
+        page->allocated = 0;
+    }
+}
+
 CHOIR_API ChoirAllocator
 choirArena_AsAllocator (ChoirArenaRef arena)
 {

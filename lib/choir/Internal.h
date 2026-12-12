@@ -92,6 +92,9 @@ struct ChoirOpaqueModule {
     ChoirString name;
     ChoirFunctions functions;
     ChoirGlobals globals;
+
+    ChoirArenaRef validation_arena;
+    ChoirStrings validation_errors;
 };
 
 struct ChoirOpaqueValue {

@@ -13,6 +13,9 @@ CHOIR_API ChoirModuleRef    choirModule_Create      (ChoirContextRef context, co
 // CHOIR_API void              choirModule_Destroy     (ChoirModuleRef module);
 CHOIR_API size_t            choirModule_PrintInto   (ChoirModuleRef module, ChoirDString* dstring, bool use_ansi_color);
 CHOIR_API void              choirModule_Dump        (ChoirModuleRef module, bool use_ansi_color);
+CHOIR_API bool              choirModule_Validate    (ChoirModuleRef module);
+CHOIR_API size_t            choirModule_GetValidationErrorCount (ChoirModuleRef module);
+CHOIR_API const char*       choirModule_GetValidationError (ChoirModuleRef module, size_t error_index);
 
 CHOIR_API ChoirFunctionRef  choirModule_GetFunction (ChoirModuleRef module, const char* name, ChoirTypeRef type);
 CHOIR_API ChoirGlobalRef  choirModule_GetGlobal (ChoirModuleRef module, const char* name, ChoirTypeRef type);
