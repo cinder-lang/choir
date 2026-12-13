@@ -9,7 +9,6 @@
 
 #include "Support.h"
 
-#include "Binary.h"
 #include "Builder.h"
 #include "Constant.h"
 #include "Context.h"
