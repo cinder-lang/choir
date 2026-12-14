@@ -26,6 +26,7 @@ cflags (Nob_Cmd* cmd)
     nob_cmd_append(cmd, "-Iinclude");
     nob_cmd_append(cmd, "-Wall", "-Wreturn-type");
     nob_cmd_append(cmd, "-Wno-unused-function");
+    nob_cmd_append(cmd, "-Wno-unused-label");
     nob_cmd_append(cmd, "-Werror");
 #if defined(_WIN32)
     nob_cmd_append(cmd, "-D_CRT_SECURE_NO_WARNINGS");
@@ -105,7 +106,7 @@ main (int argc, char** argv)
     Nob_File_Paths cinder_sources = {0};
     Nob_File_Paths cinder_objects = {0};
 
-    if (!nob_read_entire_dir("lib/cinder", &cinder_sources)) return 1;
+    if (!nob_read_entire_dir("lib/cinder/FrontEnd", &cinder_sources)) return 1;
 
     for (size_t i = 0; i < cinder_sources.count; i++) {
         const char* source_name = cinder_sources.items[i];
@@ -116,7 +117,7 @@ main (int argc, char** argv)
             continue;
         }
 
-        const char* source_path = nob_temp_sprintf("lib/cinder/%s", source_name);
+        const char* source_path = nob_temp_sprintf("lib/cinder/FrontEnd/%s", source_name);
         const char* object_path = nob_temp_sprintf(ODIR "/cinder-%s.o", source_name);
         nob_da_append(&cinder_objects, object_path);
 

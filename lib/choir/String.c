@@ -23,6 +23,33 @@ choirString_FromData (const char* data, size_t count)
     };
 }
 
+CHOIR_API ChoirString
+choirString_CopyData (ChoirAllocatorRef allocator, const char* data, size_t count)
+{
+    if (allocator == nullptr) allocator = choirLibcAllocator();
+    char* new_data = choirAlloc(allocator, count);
+    memcpy(new_data, data, count);
+    return choirString_FromData(new_data, count);
+}
+
+CHOIR_API ChoirString
+choirString_CopyString (ChoirAllocatorRef allocator, ChoirString string)
+{
+    return choirString_CopyData(allocator, string.data, string.count);
+}
+
+CHOIR_API ChoirString
+choirString_CopyCString (ChoirAllocatorRef allocator, const char* cstring)
+{
+    return choirString_CopyData(allocator, cstring, strlen(cstring));
+}
+
+CHOIR_API ChoirString
+choirString_CopyDString (ChoirAllocatorRef allocator, ChoirDString* dstring)
+{
+    return choirString_CopyData(allocator, dstring->data, dstring->count);
+}
+
 CHOIR_API bool
 choirString_Equals (ChoirString a, ChoirString b)
 {

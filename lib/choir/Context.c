@@ -8,6 +8,7 @@ choirContext_Create (ChoirAllocatorRef allocator)
     if (allocator == nullptr) allocator = choirLibcAllocator();
     ChoirContextRef context = choirAlloc(allocator, sizeof(*context));
     context->allocator = allocator;
+    context->diag = choirDiagnosticEngine_Create(allocator);
     context->handle_arena = choirArena_Create(allocator, 16 * 1024);
     context->generic_arena = choirArena_Create(allocator, 4 * 1024);
     context->handle_arena_allocator = choirArena_AsAllocator(context->handle_arena);
@@ -15,8 +16,6 @@ choirContext_Create (ChoirAllocatorRef allocator)
     context->interned_strings.allocator = allocator;
     context->temp_names.allocator = allocator;
     context->modules.allocator = allocator;
-    context->diag_use_color = true;
-    context->diag_loc_format = CHOIR_DIAG_LOC_COLON_LINE_COLUMN;
     return context;
 }
 
@@ -25,6 +24,7 @@ choirContext_Destroy (ChoirContextRef context)
 {
     if (context == nullptr) return;
     ChoirAllocatorRef allocator = context->allocator;
+    choirDiagnosticEngine_Destroy(context->diag);
     for (size_t i = 0; i < context->modules.count; i++) {
         _choirModule_Deinit(context->modules.data[i]);
     }
@@ -35,6 +35,13 @@ choirContext_Destroy (ChoirContextRef context)
     choirDa_Dealloc(&context->modules);
     *context = (struct ChoirOpaqueContext) {};
     choirDealloc(allocator, context);
+}
+
+CHOIR_API ChoirDiagnosticEngineRef
+choirContext_GetDiagnosticEngine (ChoirContextRef context)
+{
+    if (context == nullptr) return nullptr;
+    return context->diag;
 }
 
 CHOIR_API ChoirAllocatorRef
@@ -78,4 +85,34 @@ choirContext_InternString (ChoirContextRef context, const char* string)
     ChoirString new_string = choirString_FromData(data, string_length);
     choirDa_Push(&context->interned_strings, new_string);
     return new_string;
+}
+
+CHOIR_API ChoirSourceRef
+choirSource_GetSourceFromFile (ChoirContextRef context, const char* file_path)
+{
+    if (context == nullptr || file_path == nullptr) return nullptr;
+    ChoirString text = {0};
+    if (!_readFileText(&context->generic_arena_allocator, file_path, &text)) return nullptr;
+    ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
+    *source = (struct ChoirOpaqueSource) {
+        .allocator = nullptr, // the context manages its allocations instead
+        .name = choirContext_InternString(context, file_path),
+        .text = text,
+        .is_from_file = true,
+    };
+    return source;
+}
+
+CHOIR_API ChoirSourceRef
+choirSource_GetSourceFromData (ChoirContextRef context, const char* name, const char* text)
+{
+    if (context == nullptr) return nullptr;
+    ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
+    *source = (struct ChoirOpaqueSource) {
+        .allocator = nullptr, // the context manages its allocations instead
+        .name = choirContext_InternString(context, name),
+        .text = choirContext_InternString(context, text),
+        .is_from_file = true,
+    };
+    return source;
 }

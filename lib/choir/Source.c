@@ -4,8 +4,8 @@
 
 #include "Internal.h"
 
-static bool
-_readFileText (ChoirContextRef context, const char* file_path, ChoirString* out_text)
+bool
+_readFileText (ChoirAllocatorRef allocator, const char* file_path, ChoirString* out_text)
 {
 #if defined(_WIN32)
 #  define ftell  _ftelli64
@@ -31,7 +31,7 @@ _readFileText (ChoirContextRef context, const char* file_path, ChoirString* out_
     size_t file_size = (size_t) where;
     size_t buffer_size = file_size + 1;
 
-    char* buffer = choirArena_Alloc(context->generic_arena, buffer_size);
+    char* buffer = choirAlloc(allocator, buffer_size);
 
     errno = 0;
     size_t nread = fread(buffer, 1, file_size, f);
@@ -54,16 +54,39 @@ _readFileText (ChoirContextRef context, const char* file_path, ChoirString* out_
 #endif
 }
 
-CHOIR_API ChoirSourceRef
-choirSource_GetFromFile (ChoirContextRef context, const char* file_path)
+static ChoirString
+_copyCString (ChoirAllocatorRef allocator, const char* cstring)
 {
-    if (context == nullptr || file_path == nullptr) return nullptr;
+    size_t length = strlen(cstring);
+    char* buffer = choirAlloc(allocator, length + 1);
+    memcpy(buffer, cstring, length);
+    buffer[length] = 0;
+    return choirString_FromData(buffer, length);
+}
+
+CHOIR_API void
+choirSource_Destroy (ChoirSourceRef source)
+{
+    if (source == nullptr) return;
+    ChoirAllocatorRef allocator = source->allocator;
+    if (allocator == nullptr) return; // was allocated with the Core library context instead, not to be manually managed.
+    choirDealloc(allocator, (void*) source->name.data);
+    choirDealloc(allocator, (void*) source->text.data);
+    *source = (struct ChoirOpaqueSource) {};
+    choirDealloc(allocator, source);
+}
+
+CHOIR_API ChoirSourceRef
+choirSource_CreateFromFile (ChoirAllocatorRef allocator, const char* file_path)
+{
+    if (file_path == nullptr) return nullptr;
+    if (allocator == nullptr) allocator = choirLibcAllocator();
     ChoirString text = {0};
-    if (!_readFileText(context, file_path, &text)) return nullptr;
-    ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
+    if (!_readFileText(allocator, file_path, &text)) return nullptr;
+    ChoirSourceRef source = choirAlloc(allocator, sizeof(*source));
     *source = (struct ChoirOpaqueSource) {
-        .context = context,
-        .name = choirContext_InternString(context, file_path),
+        .allocator = allocator,
+        .name = _copyCString(allocator, file_path),
         .text = text,
         .is_from_file = true,
     };
@@ -71,14 +94,14 @@ choirSource_GetFromFile (ChoirContextRef context, const char* file_path)
 }
 
 CHOIR_API ChoirSourceRef
-choirSource_GetFromData (ChoirContextRef context, const char* name, const char* text)
+choirSource_CreateFromData (ChoirAllocatorRef allocator, const char* name, const char* text)
 {
-    if (context == nullptr) return nullptr;
-    ChoirSourceRef source = choirArena_Alloc(context->handle_arena, sizeof(*source));
+    if (allocator == nullptr) allocator = choirLibcAllocator();
+    ChoirSourceRef source = choirAlloc(allocator, sizeof(*source));
     *source = (struct ChoirOpaqueSource) {
-        .context = context,
-        .name = choirContext_InternString(context, name),
-        .text = choirContext_InternString(context, text),
+        .allocator = allocator,
+        .name = _copyCString(allocator, name),
+        .text = _copyCString(allocator, text),
         .is_from_file = true,
     };
     return source;

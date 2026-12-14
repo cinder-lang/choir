@@ -1,0 +1,34 @@
+module test_io;
+
+import std::io::file;
+
+string?
+first_example (char* file_path)
+{
+    FILE* f = fopen(file_path, "r") catch return null;
+    // do something with the file to get it into a string.
+}
+
+string?
+second_example (char* file_path)
+{
+    FILE* f = fopen(file_path, "r") catch (io_error e) {
+        switch (e) {
+            default: printf("no idea what happened, sorry.");
+            case ::no_entry { path }: printf("file %s did not exist", file_path);
+        }
+        return null;
+    };
+    // do something with the file to get it into a string.
+}
+
+string?
+third_example (char* file_path)
+    throws fopen // probably some syntax to indicate this is inheriting the `throws` of a function and not declaring a thrown type.
+{
+    FILE* f = try fopen(file_path, "r"); // `try` will bubble up errors (faults?) and require the function to declare whatever it is capable of rethrowing.
+    // do something with the file to get it into a string.
+}
+
+test "" {
+}

@@ -115,6 +115,8 @@ main (int argc, char** argv)
         return 1;
     }
 
+    ChoirDiagnosticEngineRef diag = choirContext_GetDiagnosticEngine(context);
+
     ChoirModuleRef module;
     if (0 != _createModule(context, &module)) {
         return 1;
@@ -124,12 +126,19 @@ main (int argc, char** argv)
         size_t count = choirModule_GetValidationErrorCount(module);
         for (size_t i = 0; i < count; i++) {
             const char* message = choirModule_GetValidationError(module, i);
-            choirError(context, "validation error: %s", message);
+            choirError(diag, "validation error: %s", message);
         }
         return 1;
     }
 
     choirModule_Dump(module, true);
+    {
+        ChoirDString csource = {};
+        defer choirDString_Deinit(&csource);
+        choirModule_PrintCSourceInto(module, &csource);
+        fprintf(stderr, CHOIR_STR_FMT, CHOIR_STR_ARG(csource));
+    }
+
 
     // if (0 != _readLibraryFile()) return 1;
 

@@ -19,10 +19,11 @@ typedef struct ChoirLocationSeekInfo {
     ChoirString line_text;
 } ChoirLocationSeekInfo;
 
-CHOIR_API ChoirSourceRef         choirSource_GetFromFile   (ChoirContextRef context, const char* file_path);
-CHOIR_API ChoirSourceRef         choirSource_GetFromData   (ChoirContextRef context, const char* name, const char* text);
-CHOIR_API ChoirString            choirSource_GetName       (ChoirSourceRef source);
-CHOIR_API ChoirString            choirSource_GetText       (ChoirSourceRef source);
+CHOIR_API ChoirSourceRef         choirSource_CreateFromFile (ChoirAllocatorRef allocator, const char* file_path);
+CHOIR_API ChoirSourceRef         choirSource_CreateFromData (ChoirAllocatorRef allocator, const char* name, const char* text);
+CHOIR_API void                   choirSource_Destroy        (ChoirSourceRef source);
+CHOIR_API ChoirString            choirSource_GetName        (ChoirSourceRef source);
+CHOIR_API ChoirString            choirSource_GetText        (ChoirSourceRef source);
 
 CHOIR_API ChoirString            choirLocation_GetSpelling (ChoirLocation location);
 CHOIR_API ChoirLocationSeekInfo  choirLocation_SeekSource  (ChoirLocation location);

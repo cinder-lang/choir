@@ -11,9 +11,11 @@
 #include "Alloc.h"
 #include "Arena.h"
 #include "Assert.h"
+#include "Diagnostic.h"
 #include "DynamicArray.h"
 #include "LinkedList.h"
 #include "MemoryBuffer.h"
+#include "Source.h"
 #include "String.h"
 
 

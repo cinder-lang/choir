@@ -8,9 +8,8 @@
 #include <cinder/Types.h>
 
 #include <cinder/AST.h>
-#include <cinder/Lexer.h>
+#include <cinder/Compiler.h>
 #include <cinder/Module.h>
-#include <cinder/Parser.h>
 #include <cinder/Token.h>
 
 

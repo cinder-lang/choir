@@ -5,6 +5,8 @@
 typedef struct ChoirOpaqueArena* ChoirArenaRef;
 typedef struct ChoirOpaqueMemoryBuffer* ChoirMemoryBufferRef;
 typedef struct ChoirOpaqueSource* ChoirSourceRef;
+typedef struct ChoirOpaqueDiagnosticEngine* ChoirDiagnosticEngineRef;
+
 typedef struct ChoirOpaqueContext* ChoirContextRef;
 typedef struct ChoirOpaqueModule* ChoirModuleRef;
 typedef struct ChoirOpaqueValue* ChoirValueRef;
@@ -15,13 +17,14 @@ typedef struct ChoirOpaqueFunction* ChoirFunctionRef;
 typedef struct ChoirOpaqueBlock* ChoirBlockRef;
 typedef struct ChoirOpaqueInstruction* ChoirInstructionRef;
 typedef struct ChoirOpaqueBuilder* ChoirBuilderRef;
+
+typedef struct ChoirOpaqueBinary* ChoirBinaryRef;
+typedef struct ChoirOpaqueObjectSectionIterator* ChoirObjectSectionIteratorRef;
+typedef struct ChoirOpaqueArchiveChildIterator* ChoirArchiveChildIteratorRef;
 typedef struct ChoirOpaqueMIROperand* ChoirMIROperandRef;
 typedef struct ChoirOpaqueMIRInstruction* ChoirMIRInstructionRef;
 typedef struct ChoirOpaqueMIRBlock* ChoirMIRBlockRef;
 typedef struct ChoirOpaqueMIRFunction* ChoirMIRFunctionRef;
-typedef struct ChoirOpaqueBinary* ChoirBinaryRef;
-typedef struct ChoirOpaqueObjectSectionIterator* ChoirObjectSectionIteratorRef;
-typedef struct ChoirOpaqueArchiveChildIterator* ChoirArchiveChildIteratorRef;
 
 
 #endif /* CHOIR__OPAQUE_H_ */

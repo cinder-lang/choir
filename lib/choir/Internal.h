@@ -56,16 +56,29 @@ struct ChoirOpaqueMemoryBuffer {
 };
 
 struct ChoirOpaqueSource {
-    ChoirContextRef context;
+    // when creating sources outside of a context, the allocator used is saved.
+    // if a context creates a source, it manages its allocations too; this will be null.
+    ChoirAllocatorRef allocator;
     ChoirString name;
     ChoirString text;
     bool is_from_file;
+};
+
+struct ChoirOpaqueDiagnosticEngine {
+    // when creating sources outside of a context, the allocator used is saved.
+    // if a context creates a source, it manages its allocations too; this will be null.
+    ChoirAllocatorRef allocator;
+    bool diag_use_color;
+    ChoirDiagnosticLocationFormat diag_loc_format;
 };
 
 typedef CHOIR_DA_TYPE(ChoirSourceRef) ChoirSources;
 
 struct ChoirOpaqueContext {
     ChoirAllocatorRef allocator;
+
+    ChoirDiagnosticEngineRef diag;
+
     ChoirArenaRef handle_arena;
     ChoirArenaRef generic_arena;
 
@@ -76,9 +89,6 @@ struct ChoirOpaqueContext {
     ChoirStrings temp_names;
     ChoirSources sources;
     ChoirModules modules;
-
-    bool diag_use_color;
-    ChoirDiagnosticLocationFormat diag_loc_format;
 
     ChoirTypeRef type_void;
     ChoirTypeRef type_pointer;
@@ -255,6 +265,8 @@ struct ChoirOpaqueBinary {
         ChoirArchive archive;
     };
 };
+
+bool           _readFileText              (ChoirAllocatorRef allocator, const char* file_path, ChoirString* out_text);
 
 void           _choirModule_Deinit        (ChoirModuleRef module);
 

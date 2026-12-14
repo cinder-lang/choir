@@ -1,0 +1,32 @@
+module std::io::file;
+
+export struct io_error {
+    variant void;
+    variant exists { char* path; }
+    variant no_entity { char* path; }
+}
+
+export struct FILE;
+
+// pretend we have access to errno and codes for now, I forgot the functions to get it and don't care about constants here.
+
+export FILE*
+fopen (const char* path, const char* mode)
+    throws io_error
+{
+    errno = 0;
+    FILE*? file = libc_fopen (path, mode);
+    if (file != null) return file;
+    // now in this case, wrapping libc is still doing inline checks and not immediately benefiting Cinder code.
+    // but the further up the chain, the more Cinder-style errors, the more out-of-band error handling occurs.
+    // basically this is just an illustration, and "safe" wrapped libc functions are still beneficial to get
+    // C code integrated into Cinder's semantic ecosystem by default.
+    switch (errno) {
+        case EIO:
+        default: throw io_error { };
+        case EEXIST: throw io_error::exist { path };
+        case ENOENT: throw new io_error::no_entity { path };
+    }
+}
+
+foreign "fopen" FILE*? libc_fopen (const char* file_path, const char* mode);

@@ -18,6 +18,12 @@ CHOIR_HEADER_BEGIN
 
 CHOIR_API ChoirString  choirString                          (const char* cstring);
 CHOIR_API ChoirString  choirString_FromData                 (const char* data, size_t count);
+
+CHOIR_API ChoirString  choirString_CopyString               (ChoirAllocatorRef allocator, ChoirString string);
+CHOIR_API ChoirString  choirString_CopyData                 (ChoirAllocatorRef allocator, const char* data, size_t count);
+CHOIR_API ChoirString  choirString_CopyCString              (ChoirAllocatorRef allocator, const char* cstring);
+CHOIR_API ChoirString  choirString_CopyDString              (ChoirAllocatorRef allocator, ChoirDString* dstring);
+
 CHOIR_API bool         choirString_Equals                   (ChoirString a, ChoirString b);
 CHOIR_API bool         choirString_EqualsCString            (ChoirString a, const char* b);
 CHOIR_API ChoirString  choirString_Slice                    (ChoirString string, size_t offset, size_t length);

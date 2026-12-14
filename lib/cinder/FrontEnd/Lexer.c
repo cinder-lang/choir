@@ -1,8 +1,16 @@
 #include <string.h>
 
-#include <cinder/Lexer.h>
+#include <cinder/Compiler.h>
 
 #include "Internal.h"
+
+typedef struct CinderLexer {
+    CinderCompilerRef compiler;
+    ChoirDiagnosticEngineRef diag;
+    ChoirArenaRef token_arena;
+    ChoirSourceRef source;
+    const char* source_begin;
+} CinderLexer;
 
 typedef enum CinderAlnumTokenClass {
     CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD,
@@ -12,32 +20,14 @@ typedef enum CinderAlnumTokenClass {
     CINDER_ALNUM_CLASS_RADIX_FLOATING,
 } CinderAlnumTokenClass;
 
-static void                   _cinderReadToken_RomanNumeral   (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-static void                   _cinderReadToken_IdentOrKeyword (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-static void                   _cinderReadToken_Integer        (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-static void                   _cinderReadToken_RadixInteger   (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-static void                   _cinderReadToken_Floating       (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-static void                   _cinderReadToken_RadixFloating  (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur);
-
-CINDER_API CinderLexerRef
-cinderLexer_Create (ChoirContextRef context)
-{
-    if (context == nullptr) return nullptr;
-    ChoirAllocatorRef allocator = choirContext_GetAllocator(context);
-    CinderLexerRef lexer = choirAlloc(allocator, sizeof(*lexer));
-    lexer->allocator = allocator;
-    lexer->context = context;
-    return lexer;
-}
-
-CINDER_API void
-cinderLexer_Destroy (CinderLexerRef lexer)
-{
-    if (lexer == nullptr) return;
-    ChoirAllocatorRef allocator = lexer->allocator;
-    *lexer = (struct CinderOpaqueLexer) {};
-    choirDealloc(allocator, lexer);
-}
+static void                   _cinderReadToken_RomanNumeral   (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_Integer        (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_RadixInteger   (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_Floating       (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_RadixFloating  (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_String         (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
+static void                   _cinderReadToken_Char           (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur);
 
 static bool
 _cinderIsDigit (int32_t c)
@@ -185,7 +175,7 @@ _cinderIsPunctuation (int32_t c)
 }
 
 static CinderAlnumTokenClass
-_cinderLexer_ClassifyAlnumToken (CinderLexerRef lexer, const char* cur)
+_cinderLexer_ClassifyAlnumToken (CinderLexer* lexer, const char* cur)
 {
     // if it's not a digit then it's a non-digit identifier character, which is simple enough.
     if (!_cinderIsDigit(*cur)) return CINDER_ALNUM_CLASS_IDENT_OR_KEYWORD;
@@ -232,13 +222,16 @@ _cinderLexer_ClassifyAlnumToken (CinderLexerRef lexer, const char* cur)
 }
 
 static CinderTokenRef
-_cinderLexer_ReadToken (CinderLexerRef lexer, const char** rest, const char* cur)
+_cinderLexer_ReadToken (CinderLexer* lexer, const char** rest, const char* cur)
 {
     const char* begin = cur;
-    CinderTokenRef tok = choirArena_Alloc(choirContext_GetHandleArena(lexer->context), sizeof(*tok));
+    CinderTokenRef tok = choirArena_Alloc(lexer->token_arena, sizeof(*tok));
+    tok->location.source = lexer->source;
+    tok->location.length = 1;
 
 retry:;
     begin = cur;
+    tok->location.offset = cur - lexer->source_begin;
     tok->kind = CINDER_TOKEN_INVALID;
 
     if (*cur == 0) {
@@ -278,9 +271,20 @@ retry:;
             }
         }
         if (nesting != 0) {
-            _cinderDiag_UnfinishedBlockComment(lexer->context, tok, nesting);
+            _cinderDiag_UnfinishedBlockComment(lexer->diag, tok, nesting);
         }
         goto retry;
+    }
+
+readtok:;
+    if (*cur == '"') {
+        _cinderReadToken_String(lexer, tok, &cur, cur);
+        goto finish;
+    }
+
+    if (*cur == '\'') {
+        _cinderReadToken_Char(lexer, tok, &cur, cur);
+        goto finish;
     }
 
     if (0 == strncmp(cur, "r#", 2) || 0 == strncmp(cur, "R#", 2) /* || 0 == strncmp(cur, "0r", 2) || 0 == strncmp(cur, "0R", 2) */) {
@@ -321,53 +325,19 @@ retry:;
         }
     }
 
-    _cinderDiag_UnexpectedCharacterInSource(lexer->context, tok, *cur);
+    _cinderDiag_UnexpectedCharacterInSource(lexer->diag, tok, *cur);
 
 finish:;
     const char* end = cur;
     choirAssert(end > begin);
-
-    size_t offset = begin - lexer->source_begin;
-    size_t length = end - begin;
-    tok->location = (ChoirLocation) { lexer->source, offset, length };
+    tok->location.length = end - begin;
 
     *rest = cur;
     return tok;
 }
 
-CINDER_API CinderTokenRef
-cinderLexer_GetTokens (CinderLexerRef lexer, ChoirSourceRef source)
-{
-    struct CinderOpaqueToken head = { .kind = CINDER_TOKEN_INVALID };
-    CinderTokenRef cur = &head;
-
-    lexer->source = source;
-    defer lexer->source = nullptr;
-
-    ChoirString source_text = choirSource_GetText(source);
-    lexer->source_begin = source_text.data;
-    defer lexer->source_begin = nullptr;
-
-    // it's hard to assert "safely", but we know the internals of Cinder guarantee (at least) one NUL terminator in source text buffers.
-    // basically, we promise this is not a buffer overrun and the assert is to document that that assumption holds.
-    const char* source_cur = source_text.data;
-    choirAssert(source_cur[source_text.count] == 0);
-
-    // once the token read returns an EOF, this will exit for us.
-    while (cur->kind != CINDER_TOKEN_EOF) {
-        const char* token_begin = source_cur;
-        CinderTokenRef tok = _cinderLexer_ReadToken(lexer, &source_cur, source_cur);
-        choirAssert(tok != nullptr);
-        choirAssert(tok->kind != CINDER_TOKEN_INVALID);
-        if (tok->kind != CINDER_TOKEN_EOF) choirAssert(token_begin < source_cur);
-        cur = cur->next = tok;
-    }
-
-    return head.next;
-}
-
 static void
-_cinderReadToken_RomanNumeral (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_RomanNumeral (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     static struct roman_info {
         uint64_t digit_value;
@@ -418,7 +388,7 @@ _cinderReadToken_RomanNumeral (CinderLexerRef lexer, CinderTokenRef tok, const c
                 // if the next tier is greater than the current tier and we are not in subtractive mode, the digits are out of order and this is an error.
                 // for the sake of tracking potentially-intended integer values and reporting notes on the correct/standard form later, we'll still consider this additive.
                 integer_value += run_value;
-                _cinderDiag_RomanNumeralDigitsOutOfOrder(lexer->context, tok, digit, next_digit);
+                _cinderDiag_RomanNumeralDigitsOutOfOrder(lexer->diag, tok, digit, next_digit);
             } else {
                 // otherwise this is additive.
                 integer_value += run_value;
@@ -430,7 +400,7 @@ _cinderReadToken_RomanNumeral (CinderLexerRef lexer, CinderTokenRef tok, const c
     }
 
     if (*cur != 0 && _cinderIsAlphaNumeric(*cur)) {
-        _cinderDiag_ExtraCharactersInRomanNumeral(lexer->context, tok, *cur);
+        _cinderDiag_ExtraCharactersInRomanNumeral(lexer->diag, tok, *cur);
     }
 
     tok->kind = CINDER_TOKEN_CONST_INTEGER;
@@ -439,7 +409,7 @@ _cinderReadToken_RomanNumeral (CinderLexerRef lexer, CinderTokenRef tok, const c
 }
 
 static void
-_cinderReadToken_IdentOrKeyword (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_IdentOrKeyword (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     const char* begin = cur;
     while (*cur != 0 && (_cinderIsAlphaNumeric(*cur))) cur++;
@@ -464,7 +434,7 @@ _cinderReadToken_IdentOrKeyword (CinderLexerRef lexer, CinderTokenRef tok, const
 }
 
 static void
-_cinderReadToken_Integer (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_Integer (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     uint64_t integer_value = 0;
     while (_cinderIsDigit(*cur)) {
@@ -478,7 +448,7 @@ _cinderReadToken_Integer (CinderLexerRef lexer, CinderTokenRef tok, const char**
 }
 
 static void
-_cinderReadToken_RadixInteger (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_RadixInteger (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     uint64_t radix = 0;
     while (*cur != '#') {
@@ -489,10 +459,10 @@ _cinderReadToken_RadixInteger (CinderLexerRef lexer, CinderTokenRef tok, const c
 
     if (radix < 2) {
         radix = 2;
-        _cinderDiag_InvalidRadixForNumber(lexer->context, tok, radix);
+        _cinderDiag_InvalidRadixForNumber(lexer->diag, tok, radix);
     } else if (radix > 36) {
         radix = 36;
-        _cinderDiag_InvalidRadixForNumber(lexer->context, tok, radix);
+        _cinderDiag_InvalidRadixForNumber(lexer->diag, tok, radix);
     }
 
     choirAssert(*cur == '#');
@@ -501,7 +471,7 @@ _cinderReadToken_RadixInteger (CinderLexerRef lexer, CinderTokenRef tok, const c
     uint64_t integer_value = 0;
     while (_cinderIsDigitInBase(*cur, 36)) {
         if (!_cinderIsDigitInBase(*cur, radix)) {
-            _cinderDiag_InvalidDigitInRadix(lexer->context, tok, *cur, radix);
+            _cinderDiag_InvalidDigitInRadix(lexer->diag, tok, *cur, radix);
         }
 
         uint64_t digit_value;
@@ -511,7 +481,7 @@ _cinderReadToken_RadixInteger (CinderLexerRef lexer, CinderTokenRef tok, const c
         if (*cur == '_') {
             while (*cur == '_') cur++;
             if (!_cinderIsDigitInBase(*cur, 36)) {
-                _cinderDiag_TrailingUnderscoreInNumber(lexer->context, tok);
+                _cinderDiag_TrailingUnderscoreInNumber(lexer->diag, tok);
                 break;
             }
         }
@@ -523,13 +493,141 @@ _cinderReadToken_RadixInteger (CinderLexerRef lexer, CinderTokenRef tok, const c
 }
 
 static void
-_cinderReadToken_Floating (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_Floating (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     choirAssertM(false, "_cinderReadToken_Floating");
 }
 
 static void
-_cinderReadToken_RadixFloating (CinderLexerRef lexer, CinderTokenRef tok, const char** rest, const char* cur)
+_cinderReadToken_RadixFloating (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
 {
     choirAssertM(false, "_cinderReadToken_RadixFloating");
+}
+
+static void
+_cinderReadToken_StringOrCharImpl (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
+{
+    // TODO(local): accept (and handle) different storage/encoding for strings and characters
+
+    choirAssert(*cur == '"' || *cur == '\'');
+    char delim = *cur++; // skip the open quote (and store it)
+    bool is_string = (delim == '"');
+
+    ChoirDString builder = {};
+    defer choirDString_Deinit(&builder);
+
+    while (*cur != 0 && *cur != delim) {
+        char c = *cur++;
+        if (c == '\\') {
+            if (*cur == 'a') {
+                choirDString_AppendChar(&builder, 0x07);
+                cur++;
+            } else if (*cur == 'b') {
+                choirDString_AppendChar(&builder, 0x08);
+                cur++;
+            } else if (*cur == 'e') {
+                choirDString_AppendChar(&builder, 0x1B);
+                cur++;
+            } else if (*cur == 'f') {
+                choirDString_AppendChar(&builder, 0x0C);
+                cur++;
+            } else if (*cur == 'n') {
+                choirDString_AppendChar(&builder, 0x0A);
+                cur++;
+            } else if (*cur == 'r') {
+                choirDString_AppendChar(&builder, 0x0D);
+                cur++;
+            } else if (*cur == 't') {
+                choirDString_AppendChar(&builder, 0x09);
+                cur++;
+            } else if (*cur == 'v') {
+                choirDString_AppendChar(&builder, 0x0B);
+                cur++;
+            } else if (*cur == '\'') {
+                choirDString_AppendChar(&builder, 0x27);
+                cur++;
+            } else if (*cur == '"') {
+                choirDString_AppendChar(&builder, 0x22);
+                cur++;
+            } else if (*cur == 'x') {
+                cur++;
+                uint64_t d0 = 0, d1 = 0;
+                if (!_cinderDigitValue(*cur, &d0)) {
+                    _cinderDiag_NoHexCharsAfterEscape(lexer->diag, tok);
+                    continue;
+                }
+                cur++;
+                if (!_cinderDigitValue(*cur, &d1)) {
+                    choirDString_AppendChar(&builder, (char) d0);
+                    continue;
+                } else choirDString_AppendChar(&builder, (char) (d0 * 16 + d1));
+            } else if (*cur == 0 || *cur == delim) {
+                break; // go to the error
+            }
+        } else choirDString_AppendChar(&builder, c);
+    }
+
+    if (*cur == 0 || *cur != delim) { // redundant, but explicitly check for EOF
+        _cinderDiag_UnfinishedStringOrChar(lexer->diag, tok, is_string);
+    } else cur++; // skip the close quote
+
+    if (is_string) {
+        tok->kind = CINDER_TOKEN_CONST_STRING;
+        tok->const_string = choirString_CopyData(&lexer->compiler->arena_allocator, builder.data, builder.count);
+    } else {
+        tok->kind = CINDER_TOKEN_CONST_CHAR;
+        if (builder.count == 1) {
+            tok->const_char = builder.data[0];
+        } else {
+            _cinderDiag_InvalidCharCountInConstant(lexer->diag, tok, builder.count);
+        }
+    }
+
+    *rest = cur;
+}
+
+static void
+_cinderReadToken_String (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
+{
+    _cinderReadToken_StringOrCharImpl(lexer, tok, rest, cur);
+}
+
+static void
+_cinderReadToken_Char (CinderLexer* lexer, CinderTokenRef tok, const char** rest, const char* cur)
+{
+    _cinderReadToken_StringOrCharImpl(lexer, tok, rest, cur);
+}
+
+CINDER_API CinderTokenRef
+cinderCompiler_GetTokens (CinderCompilerRef compiler, ChoirSourceRef source)
+{
+    CinderLexer lexer = {
+        .compiler = compiler,
+        .diag = compiler->diag,
+        .token_arena = compiler->arena,
+        .source = source,
+    };
+
+    ChoirString source_text = choirSource_GetText(source);
+    lexer.source_begin = source_text.data;
+
+    struct CinderOpaqueToken head = { .kind = CINDER_TOKEN_INVALID };
+    CinderTokenRef cur = &head;
+
+    // it's hard to assert "safely", but we know the internals of Cinder guarantee (at least) one NUL terminator in source text buffers.
+    // basically, we promise this is not a buffer overrun and the assert is to document that that assumption holds.
+    const char* source_cur = source_text.data;
+    choirAssert(source_cur[source_text.count] == 0);
+
+    // once the token read returns an EOF, this will exit for us.
+    while (cur->kind != CINDER_TOKEN_EOF) {
+        const char* token_begin = source_cur;
+        CinderTokenRef tok = _cinderLexer_ReadToken(&lexer, &source_cur, source_cur);
+        choirAssert(tok != nullptr);
+        choirAssert(tok->kind != CINDER_TOKEN_INVALID);
+        if (tok->kind != CINDER_TOKEN_EOF) choirAssert(token_begin < source_cur);
+        cur = cur->next = tok;
+    }
+
+    return head.next;
 }

@@ -183,11 +183,13 @@ choirModule_Validate (ChoirModuleRef module)
     ChoirGlobals globals = module->globals;
     for (size_t i = 0, count = globals.count; i < count; i++) {
         ChoirGlobalRef global = globals.data[i];
+        _choirModule_ValidateGlobal(module, global);
     }
 
     ChoirFunctions functions = module->functions;
     for (size_t i = 0, count = functions.count; i < count; i++) {
         ChoirFunctionRef function = functions.data[i];
+        _choirModule_ValidateFunction(module, function);
     }
 
     return module->validation_errors.count == 0;

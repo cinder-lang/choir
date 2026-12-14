@@ -34,7 +34,7 @@ typedef struct CinderDriverOptions {
 } CinderDriverOptions;
 
 static bool
-_cinderDriver_ParseOptions (ChoirContextRef context, int argc, char** argv, CinderDriverOptions* options)
+_cinderDriver_ParseOptions (ChoirDiagnosticEngineRef diag, int argc, char** argv, CinderDriverOptions* options)
 {
     options->invoked_as = SHIFT();
     if (argc == 0) return true;
@@ -76,12 +76,12 @@ _cinderDriver_ParseOptions (ChoirContextRef context, int argc, char** argv, Cind
         } else if (choirString_EqualsCString(opt, "--output") || choirString_EqualsCString(opt, "-o")) {
             ChoirString arg = options->output = SHIFT();
             if (arg.count == 0) {
-                choirError(context, "missing argument to option '" CHOIR_STR_FMT "' (command output)", CHOIR_STR_ARG(opt));
+                choirError(diag, "missing argument to option '" CHOIR_STR_FMT "' (command output)", CHOIR_STR_ARG(opt));
                 has_errors = true;
             }
         } else {
             if (opt.data[0] == '-') {
-                choirError(context, "unrecognized option '" CHOIR_STR_FMT "'", CHOIR_STR_ARG(opt));
+                choirError(diag, "unrecognized option '" CHOIR_STR_FMT "'", CHOIR_STR_ARG(opt));
                 has_errors = true;
                 continue;
             }
@@ -94,14 +94,8 @@ _cinderDriver_ParseOptions (ChoirContextRef context, int argc, char** argv, Cind
 }
 
 static int
-_cinderDriver_CompileCommand (ChoirContextRef context, CinderDriverOptions options)
+_cinderDriver_CompileCommand (CinderCompilerRef compiler, CinderDriverOptions options)
 {
-    CinderLexerRef lexer = cinderLexer_Create(context);
-    defer cinderLexer_Destroy(lexer);
-
-    CinderParserRef parser = cinderParser_Create(context);
-    defer cinderParser_Destroy(parser);
-
     if (options.verbosity >= 2) {
         fprintf(stderr, "input source count = %zu\n", options.inputs.count);
     }
@@ -111,14 +105,14 @@ _cinderDriver_CompileCommand (ChoirContextRef context, CinderDriverOptions optio
             fprintf(stderr, "  '" CHOIR_STR_FMT "':\n", CHOIR_STR_ARG(input));
         }
 
-        ChoirSourceRef source = choirSource_GetFromFile(context, input.data);
-        CinderTokenRef tokens = cinderLexer_GetTokens(lexer, source);
+        ChoirSourceRef source = choirSource_CreateFromFile(&compiler->arena_allocator, input.data);
+        CinderTokenRef tokens = cinderCompiler_GetTokens(compiler, source);
 
         if (options.verbosity >= 2) {
             fprintf(stderr, "    tokens:\n");
             for (CinderTokenRef tok = tokens; tok != nullptr; tok = tok->next) {
                 const char* kind_id = cinderTokenKind_GetId(tok->kind);
-                fprintf(stderr, "      %16s: \n", kind_id);
+                fprintf(stderr, "      %16s: [" CHOIR_STR_FMT "]\n", kind_id, CHOIR_STR_ARG(choirLocation_GetSpelling(tok->location)));
             }
         }
 
@@ -132,11 +126,14 @@ _cinderDriver_CompileCommand (ChoirContextRef context, CinderDriverOptions optio
 CINDER_API int
 cinderDriver_Main (int argc, char** argv)
 {
-    ChoirContextRef context = choirContext_Create(nullptr);
+    CinderCompilerRef compiler = cinderCompiler_Create(nullptr);
+    defer cinderCompiler_Destroy(compiler);
+
+    ChoirDiagnosticEngineRef diag = cinderCompiler_GetDiagnosticEngine(compiler);
 
     CinderDriverOptions options = {};
-    if (!_cinderDriver_ParseOptions(context, argc, argv, &options)) return 1;
+    if (!_cinderDriver_ParseOptions(diag, argc, argv, &options)) return 1;
     defer choirDa_Dealloc(&options.inputs);
 
-    return _cinderDriver_CompileCommand(context, options);
+    return _cinderDriver_CompileCommand(compiler, options);
 }
