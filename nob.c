@@ -106,7 +106,7 @@ main (int argc, char** argv)
     Nob_File_Paths cinder_sources = {0};
     Nob_File_Paths cinder_objects = {0};
 
-    if (!nob_read_entire_dir("lib/cinder/FrontEnd", &cinder_sources)) return 1;
+    if (!nob_read_entire_dir("lib/cinder", &cinder_sources)) return 1;
 
     for (size_t i = 0; i < cinder_sources.count; i++) {
         const char* source_name = cinder_sources.items[i];
@@ -117,7 +117,7 @@ main (int argc, char** argv)
             continue;
         }
 
-        const char* source_path = nob_temp_sprintf("lib/cinder/FrontEnd/%s", source_name);
+        const char* source_path = nob_temp_sprintf("lib/cinder/%s", source_name);
         const char* object_path = nob_temp_sprintf(ODIR "/cinder-%s.o", source_name);
         nob_da_append(&cinder_objects, object_path);
 
@@ -130,7 +130,7 @@ main (int argc, char** argv)
 
     const char* cinder_main_object_path = ODIR "/cinder-Main.c.o";
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-c", "src/cinder/Main.c");
+    nob_cmd_append(&cmd, "-c", "src/cnc/llvm/DriverLLVM.c");
     nob_cmd_append(&cmd, "-o", cinder_main_object_path);
     cflags(&cmd);
     if (!nob_cmd_run(&cmd, 0)) return 1;
@@ -144,7 +144,7 @@ main (int argc, char** argv)
     if (!nob_cmd_run(&cmd, 0)) return 1;
 
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-o", ODIR"/cinder" EXE);
+    nob_cmd_append(&cmd, "-o", ODIR"/cnc-llvm" EXE);
     nob_da_append_many(&cmd, choir_objects.items, choir_objects.count);
     nob_da_append_many(&cmd, cinder_objects.items, cinder_objects.count);
     nob_cmd_append(&cmd, cinder_main_object_path);

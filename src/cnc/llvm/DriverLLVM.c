@@ -2,7 +2,7 @@
 
 #include <cinder/Driver.h>
 
-#include "Internal.h"
+#include "../lib/cinder/Internal.h"
 
 #define SHIFT()  (argc <= 0 ? CHOIR_STR_EMPTY : (argc--, choirString(*argv++)))
 
@@ -123,8 +123,8 @@ _cinderDriver_CompileCommand (CinderCompilerRef compiler, CinderDriverOptions op
     return 0;
 }
 
-CINDER_API int
-cinderDriver_Main (int argc, char** argv)
+extern int
+main (int argc, char** argv)
 {
     CinderCompilerRef compiler = cinderCompiler_Create(nullptr);
     defer cinderCompiler_Destroy(compiler);
