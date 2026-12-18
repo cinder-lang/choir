@@ -15,8 +15,8 @@ CINDER_API void                     cinderCompiler_Destroy (CinderCompilerRef ci
 CINDER_API ChoirDiagnosticEngineRef cinderCompiler_GetDiagnosticEngine (CinderCompilerRef compiler);
 
 CINDER_API CinderTokenRef  cinderCompiler_GetTokens (CinderCompilerRef compiler, ChoirSourceRef source);
-CINDER_API CinderModuleFragmentHeader  cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef tokens);
-CINDER_API CinderAstRef  cinderCompiler_ParseAst (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef tokens);
+CINDER_API CinderModuleFragmentHeader  cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef* rest, CinderTokenRef tokens);
+CINDER_API CinderAstRef  cinderCompiler_ParseAst (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef* rest, CinderTokenRef tokens);
 
 CINDER_HEADER_END
 

@@ -33,16 +33,18 @@ struct CinderOpaqueToken {
 struct CinderOpaqueAstNode {
     CinderAstNodeKind kind;
     CinderAstNodeRef prev, next; // for linked list of nodes
+    ChoirLocation location;
 };
 
 struct CinderOpaqueAst {
-    CinderAstNodeRef nodes; // all top level nodes
+    CinderAstNodeRef nodes; // all top level nodes (after the module header)
 };
 
 struct CinderOpaqueModuleFragment {
     CinderModuleFragmentHeader header;
     ChoirSourceRef source;
     CinderTokenRef tokens;
+    CinderAstRef ast;
 };
 
 typedef CHOIR_DA_TYPE(CinderModuleFragmentRef) CinderModuleFragments;

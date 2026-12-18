@@ -3,10 +3,11 @@
 
 
 #include <choir/Types.h>
+#include <choir/Source.h>
 
 typedef struct CinderModulePath {
-    const ChoirString* pieces;
-    size_t count;
+    ChoirStrings pieces;
+    ChoirLocation location;
 } CinderModulePath;
 
 typedef struct CinderModuleFragmentHeader {
