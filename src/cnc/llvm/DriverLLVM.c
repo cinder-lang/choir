@@ -96,9 +96,15 @@ _cinderDriver_ParseOptions (ChoirDiagnosticEngineRef diag, int argc, char** argv
 static int
 _cinderDriver_CompileCommand (CinderCompilerRef compiler, CinderDriverOptions options)
 {
+    if (options.inputs.count == 0) {
+        choirError(compiler->diag, "no source files");
+        return 1;
+    }
+
     if (options.verbosity >= 2) {
         fprintf(stderr, "input source count = %zu\n", options.inputs.count);
     }
+
     for (size_t i = 0; i < options.inputs.count; i++) {
         ChoirString input = options.inputs.data[i]; // we know these are cstrings.
         if (options.verbosity >= 2) {
