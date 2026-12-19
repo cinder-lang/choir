@@ -598,8 +598,8 @@ _cinderReadToken_Char (CinderLexer* lexer, CinderTokenRef tok, const char** rest
     _cinderReadToken_StringOrCharImpl(lexer, tok, rest, cur);
 }
 
-CINDER_API CinderTokenRef
-cinderCompiler_GetTokens (CinderCompilerRef compiler, ChoirSourceRef source)
+CinderTokenRef
+_cinderCompiler_GetTokens (CinderCompilerRef compiler, ChoirSourceRef source)
 {
     CinderLexer lexer = {
         .compiler = compiler,

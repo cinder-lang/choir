@@ -130,7 +130,7 @@ main (int argc, char** argv)
 
     const char* cinder_main_object_path = ODIR "/cinder-Main.c.o";
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-c", "src/cnc/llvm/DriverLLVM.c");
+    nob_cmd_append(&cmd, "-c", "src/cnc/Driver.c");
     nob_cmd_append(&cmd, "-o", cinder_main_object_path);
     cflags(&cmd);
     if (!nob_cmd_run(&cmd, 0)) return 1;
@@ -144,7 +144,7 @@ main (int argc, char** argv)
     if (!nob_cmd_run(&cmd, 0)) return 1;
 
     nob_cmd_append(&cmd, CC);
-    nob_cmd_append(&cmd, "-o", ODIR"/cnc-llvm" EXE);
+    nob_cmd_append(&cmd, "-o", ODIR"/cnc" EXE);
     nob_da_append_many(&cmd, choir_objects.items, choir_objects.count);
     nob_da_append_many(&cmd, cinder_objects.items, cinder_objects.count);
     nob_cmd_append(&cmd, cinder_main_object_path);

@@ -10,13 +10,14 @@
 
 CINDER_HEADER_BEGIN
 
-CINDER_API CinderCompilerRef        cinderCompiler_Create  (ChoirAllocatorRef allocator);
-CINDER_API void                     cinderCompiler_Destroy (CinderCompilerRef cinder);
-CINDER_API ChoirDiagnosticEngineRef cinderCompiler_GetDiagnosticEngine (CinderCompilerRef compiler);
-
-CINDER_API CinderTokenRef  cinderCompiler_GetTokens (CinderCompilerRef compiler, ChoirSourceRef source);
-CINDER_API CinderModuleFragmentHeader  cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef* rest, CinderTokenRef tokens);
-CINDER_API CinderAstRef  cinderCompiler_ParseAst (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef* rest, CinderTokenRef tokens);
+CINDER_API CinderCompilerRef        cinderCompiler_Create                  (ChoirAllocatorRef allocator);
+CINDER_API void                     cinderCompiler_Destroy                 (CinderCompilerRef compiler);
+CINDER_API ChoirDiagnosticEngineRef cinderCompiler_GetDiagnosticEngine     (CinderCompilerRef compiler);
+CINDER_API ChoirBool                cinderCompiler_AddCinderSource         (CinderCompilerRef compiler, ChoirSourceRef source);
+CINDER_API ChoirBool                cinderCompiler_AddCinderSourceFromFile (CinderCompilerRef compiler, ChoirString file_path);
+CINDER_API ChoirBool                cinderCompiler_AddCinderHeader         (CinderCompilerRef compiler, ChoirSourceRef source);
+CINDER_API ChoirBool                cinderCompiler_AddCinderHeaderFromFile (CinderCompilerRef compiler, ChoirString file_path);
+CINDER_API ChoirBool                cinderCompiler_ResolveSourceModules    (CinderCompilerRef compiler);
 
 CINDER_HEADER_END
 

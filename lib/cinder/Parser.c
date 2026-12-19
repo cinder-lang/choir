@@ -45,6 +45,9 @@ _cinderParser_Expect (CinderParser* parser, CinderTokenRef* rest, CinderTokenRef
 static CinderModulePath
 _cinderParser_ReadModulePath (CinderParser* parser, CinderTokenRef* rest, CinderTokenRef tok)
 {
+    // TODO(local): this doesn't need to find the semi-colon, and it *should* return whether or not it succeeded in parsing.
+    // I think.
+
     CinderModulePath path = { .location = tok->location };
 
     CinderTokenRef ident = tok;
@@ -62,7 +65,7 @@ _cinderParser_ReadModulePath (CinderParser* parser, CinderTokenRef* rest, Cinder
     }
 
 at_semi:;
-    if (!_cinderParser_Expect(parser, &tok, tok, CINDER_TOKEN_IDENT, "';'")) {
+    if (!_cinderParser_Expect(parser, &tok, tok, CINDER_TOKEN_SEMI, "';'")) {
         // try to find the semi?
     }
 
@@ -73,14 +76,19 @@ static CinderModulePath
 _cinderParser_ReadModuleDeclPieces (CinderParser* parser, CinderTokenRef* rest, CinderTokenRef tok)
 {
     choirAssert(tok->kind == CINDER_TOKEN_MODULE);
-    CinderModulePath path = _cinderParser_ReadModulePath(parser, &tok, tok);
-    _cinderParser_Expect(parser, &tok, tok, CINDER_TOKEN_SEMI, "';'");
+
+    // CinderTokenRef module_tok = tok;
+    // (void) module_tok;
+
+    CinderModulePath path = _cinderParser_ReadModulePath(parser, &tok, tok->next);
+    // _cinderParser_Expect(parser, &tok, tok, CINDER_TOKEN_SEMI, "';'");
+
     *rest = tok;
     return path;
 }
 
-CINDER_API CinderModuleFragmentHeader
-cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef* rest, CinderTokenRef tok)
+CinderModuleFragmentHeader
+_cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef* rest, CinderTokenRef tok)
 {
     CinderParser parser = {
         .compiler = compiler,
@@ -97,8 +105,8 @@ cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderToke
     return header;
 }
 
-CINDER_API CinderAstRef
-cinderCompiler_ParseAst (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef* rest, CinderTokenRef tok)
+CinderAstRef
+_cinderCompiler_ParseAst (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef* rest, CinderTokenRef tok)
 {
     *rest = tok;
     return nullptr;

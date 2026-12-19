@@ -50,19 +50,102 @@ choirString_CopyDString (ChoirAllocatorRef allocator, ChoirDString* dstring)
     return choirString_CopyData(allocator, dstring->data, dstring->count);
 }
 
-CHOIR_API bool
+CHOIR_API ChoirBool
 choirString_Equals (ChoirString a, ChoirString b)
 {
-    if (a.count != b.count) return false;
+    if (a.count != b.count) return CHOIR_FALSE;
     return 0 == strncmp(a.data, b.data, a.count);
 }
 
-CHOIR_API bool
+CHOIR_API ChoirBool
 choirString_EqualsCString (ChoirString a, const char* b)
 {
     size_t b_count = strlen(b);
-    if (a.count != b_count) return false;
+    if (a.count != b_count) return CHOIR_FALSE;
     return 0 == strncmp(a.data, b, a.count);
+}
+
+CHOIR_API ChoirBool
+choirString_StartsWith (ChoirString a, ChoirString b)
+{
+    if (a.count < b.count) return CHOIR_FALSE;
+    return 0 == strncmp(a.data, b.data, b.count);
+}
+
+CHOIR_API ChoirBool
+choirString_StartsWithCString (ChoirString a, const char* b)
+{
+    size_t b_count = strlen(b);
+    if (a.count < b_count) return CHOIR_FALSE;
+    return 0 == strncmp(a.data, b, b_count);
+}
+
+CHOIR_API ChoirBool
+choirString_EndsWith (ChoirString a, ChoirString b)
+{
+    if (a.count < b.count) return CHOIR_FALSE;
+    return 0 == strncmp(a.data + a.count - b.count, b.data, b.count);
+}
+
+CHOIR_API ChoirBool
+choirString_EndsWithCString (ChoirString a, const char* b)
+{
+    size_t b_count = strlen(b);
+    if (a.count < b_count) return CHOIR_FALSE;
+    return 0 == strncmp(a.data + a.count - b_count, b, b_count);
+}
+
+CHOIR_API ChoirBool
+choirString_Contains (ChoirString a, ChoirString b)
+{
+    if (a.count < b.count) return CHOIR_FALSE;
+    for (size_t i = 0, n = a.count - b.count; i <= n; i++) {
+        bool contains = (0 == strncmp(a.data + i, b.data, b.count));
+        if (contains) return CHOIR_TRUE;
+    }
+    return CHOIR_FALSE;
+}
+
+CHOIR_API ChoirBool
+choirString_ContainsCString (ChoirString a, const char* b)
+{
+    size_t b_count = strlen(b);
+    if (a.count < b_count) return CHOIR_FALSE;
+    for (size_t i = 0, n = a.count - b_count; i <= n; i++) {
+        bool contains = (0 == strncmp(a.data + i, b, b_count));
+        if (contains) return CHOIR_TRUE;
+    }
+    return CHOIR_FALSE;
+}
+
+CHOIR_API size_t
+choirString_IndexOf (ChoirString string, char c)
+{
+    const char* where = memchr(string.data, c, string.count);
+    if (where == NULL) return CHOIR_STR_SLICE_MAX;
+    choirAssert(where >= string.data);
+    choirAssert(where < string.data + string.count);
+    return where - string.data;
+}
+
+static void*
+_choir_memrchr (const void* buffer, int value, size_t count)
+{
+    for (size_t i = count - 1; i < count; i++) {
+        int c = ((const char*) buffer)[i];
+        if (value == c) return (void*) buffer + i;
+    }
+    return nullptr;
+}
+
+CHOIR_API size_t
+choirString_LastIndexOf (ChoirString string, char c)
+{
+    const char* where = _choir_memrchr(string.data, c, string.count);
+    if (where == nullptr) return CHOIR_STR_SLICE_MAX;
+    choirAssert(where >= string.data);
+    choirAssert(where < string.data + string.count);
+    return where - string.data;
 }
 
 CHOIR_API ChoirString

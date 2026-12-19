@@ -24,8 +24,16 @@ CHOIR_API ChoirString  choirString_CopyData                 (ChoirAllocatorRef a
 CHOIR_API ChoirString  choirString_CopyCString              (ChoirAllocatorRef allocator, const char* cstring);
 CHOIR_API ChoirString  choirString_CopyDString              (ChoirAllocatorRef allocator, ChoirDString* dstring);
 
-CHOIR_API bool         choirString_Equals                   (ChoirString a, ChoirString b);
-CHOIR_API bool         choirString_EqualsCString            (ChoirString a, const char* b);
+CHOIR_API ChoirBool    choirString_Equals                   (ChoirString a, ChoirString b);
+CHOIR_API ChoirBool    choirString_EqualsCString            (ChoirString a, const char* b);
+CHOIR_API ChoirBool    choirString_StartsWith               (ChoirString a, ChoirString b);
+CHOIR_API ChoirBool    choirString_StartsWithCString        (ChoirString a, const char* b);
+CHOIR_API ChoirBool    choirString_EndsWith                 (ChoirString a, ChoirString b);
+CHOIR_API ChoirBool    choirString_EndsWithCString          (ChoirString a, const char* b);
+CHOIR_API ChoirBool    choirString_Contains                 (ChoirString a, ChoirString b);
+CHOIR_API ChoirBool    choirString_ContainsCString          (ChoirString a, const char* b);
+CHOIR_API size_t       choirString_IndexOf                  (ChoirString string, char c);
+CHOIR_API size_t       choirString_LastIndexOf              (ChoirString string, char c);
 CHOIR_API ChoirString  choirString_Slice                    (ChoirString string, size_t offset, size_t length);
 CHOIR_API ChoirString  choirString_TrimRight                (ChoirString string);
 CHOIR_API size_t       choirString_SplitInto                (ChoirString string, char c, ChoirString* pieces, size_t pieces_capacity);

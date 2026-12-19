@@ -9,13 +9,29 @@
 
 #include <cinder/FrontEnd.h>
 
+typedef struct CinderSourceInput {
+    ChoirSourceRef source;
+    bool is_header;
+    CinderModuleFragmentHeader module_header;
+    CinderTokenRef tokens;
+    CinderTokenRef post_header_tokens;
+    CinderAstRef ast;
+} CinderSourceInput;
+
+typedef CHOIR_DA_TYPE(CinderSourceInput) CinderSourceInputs;
+
 struct CinderOpaqueCompiler {
     ChoirAllocatorRef allocator;
+
     ChoirArenaRef arena;
     ChoirArenaRef string_arena;
+
     ChoirAllocator arena_allocator;
     ChoirAllocator string_arena_allocator;
+
     ChoirDiagnosticEngineRef diag;
+
+    CinderSourceInputs cinder_source_inputs;
 };
 
 struct CinderOpaqueToken {
@@ -54,6 +70,9 @@ struct CinderOpaqueModule {
     CinderModuleFragments fragments;
 };
 
+CinderTokenRef              _cinderCompiler_GetTokens                 (CinderCompilerRef compiler, ChoirSourceRef source);
+CinderModuleFragmentHeader  _cinderCompiler_ParseModuleFragmentHeader (CinderCompilerRef compiler, CinderTokenRef* rest, CinderTokenRef tokens);
+CinderAstRef                _cinderCompiler_ParseAst                  (CinderCompilerRef compiler, CinderModuleFragmentHeader header, CinderTokenRef* rest, CinderTokenRef tokens);
 
 void  _cinderDiag_UnexpectedCharacterInSource (ChoirDiagnosticEngineRef diag, CinderTokenRef tok, int32_t c);
 void  _cinderDiag_UnfinishedBlockComment (ChoirDiagnosticEngineRef diag, CinderTokenRef tok, uint32_t nesting);
